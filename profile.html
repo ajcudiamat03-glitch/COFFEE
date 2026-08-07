@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — Cafe no Basko</title>
+  <meta name="description"
+    content="Manage your Cafe no Basko account, personal info, security settings, and order history.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    .profile-wrap {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 32px;
+      align-items: flex-start;
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 768px) {
+      .profile-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .settings-nav {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: sticky;
+      top: 88px;
+    }
+
+    .settings-nav-header {
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .profile-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--khaki-soft);
+      color: var(--khaki-deep);
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .profile-name-display {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    .profile-email-display {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .settings-nav-list {
+      padding: 8px 0;
+    }
+
+    .settings-nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 20px;
+      border: none;
+      background: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background 0.15s, color 0.15s;
+      border-left: 3px solid transparent;
+    }
+
+    .settings-nav-btn:hover {
+      background: var(--khaki-soft);
+      color: var(--text-primary);
+    }
+
+    .settings-nav-btn.is-active {
+      background: var(--khaki-soft);
+      color: var(--khaki-deep);
+      border-left-color: var(--khaki);
+      font-weight: 600;
+    }
+
+    .settings-nav-btn .nav-icon {
+      font-size: 1rem;
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .settings-nav-btn .nav-badge {
+      margin-left: auto;
+      background: #e53935;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .settings-nav-separator {
+      height: 1px;
+      background: var(--line);
+      margin: 6px 0;
+    }
+
+    .settings-nav-btn.danger {
+      color: var(--error);
+    }
+
+    .settings-nav-btn.danger:hover {
+      background: rgba(185, 74, 56, 0.06);
+    }
+
+    .settings-panel {
+      display: none;
+    }
+
+    .settings-panel.is-active {
+      display: block;
+    }
+
+    .settings-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 16px;
+    }
+
+    .settings-card-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 0 4px;
+    }
+
+    .settings-card-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: 0 0 20px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 480px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .security-tabs {
+      display: flex;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .security-tab {
+      flex: 1;
+      padding: 9px 12px;
+      border: none;
+      background: none;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .security-tab:not(:last-child) {
+      border-right: 1px solid var(--line);
+    }
+
+    .security-tab.is-active {
+      background: var(--khaki);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .order-hist-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 10px;
+      text-decoration: none;
+      color: inherit;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+
+    .order-hist-item:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-1px);
+    }
+
+    .fav-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 10px;
+    }
+
+    .fav-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .fav-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .fav-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .fav-price {
+      font-size: 0.8rem;
+      color: var(--khaki-deep);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .danger-zone-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(185, 74, 56, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+    }
+
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--error);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-danger:hover {
+      opacity: 0.85;
+    }
+
+    .field select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238E7154' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+  </style>
+  <link rel="icon" href="static/images/logo.jpg">
+</head>
+
+<body>
+  <div id="header-placeholder"></div>
+  <main>
+    <section class="section" style="padding-top:40px;">
+      <div class="wrap">
+        <span class="eyebrow">Account</span>
+        <h2 style="margin-bottom:28px;">My Profile</h2>
+        <div class="profile-wrap">
+
+          <!-- Sidebar Nav -->
+          <aside class="settings-nav">
+            <div class="settings-nav-header">
+              <div class="profile-avatar" id="nav-avatar">?</div>
+              <div class="profile-name-display" id="nav-name">—</div>
+              <div class="profile-email-display" id="nav-email">—</div>
+            </div>
+            <nav class="settings-nav-list">
+              <button class="settings-nav-btn is-active" data-panel="personal"><span class="nav-icon">👤</span> Personal
+                Info</button>
+              <button class="settings-nav-btn" data-panel="security"><span class="nav-icon">🔒</span> Security</button>
+              <div class="settings-nav-separator"></div>
+              <button class="settings-nav-btn" data-panel="orders"><span class="nav-icon">🧾</span> Order
+                History</button>
+              <button class="settings-nav-btn" data-panel="favorites"><span class="nav-icon">♥</span> My
+                Favorites</button>
+              <div class="settings-nav-separator"></div>
+              <button class="settings-nav-btn danger" data-panel="danger"><span class="nav-icon">⚠️</span> Danger
+                Zone</button>
+            </nav>
+          </aside>
+
+          <!-- Panels -->
+          <div>
+            <!-- Personal Info -->
+            <div class="settings-panel is-active" id="panel-personal">
+              <div class="settings-card">
+                <h3 class="settings-card-title">Personal Information</h3>
+                <p class="settings-card-desc">Update your name, contact details, and delivery address.</p>
+                <form id="profile-form">
+                  <div class="field-row">
+                    <div class="field"><label for="profile-firstname">First name</label><input type="text"
+                        id="profile-firstname" placeholder="e.g. Maria" required></div>
+                    <div class="field"><label for="profile-lastname">Last name</label><input type="text"
+                        id="profile-lastname" placeholder="e.g. Santos" required></div>
+                  </div>
+                  <div class="field"><label>Email address</label><input type="email" id="profile-email" disabled></div>
+                  <div class="field"><label for="profile-phone">Phone number</label><input type="tel" id="profile-phone"
+                      placeholder="e.g. 09123456789" maxlength="11" inputmode="numeric"
+                      oninput="this.value = this.value.replace(/[^0-9]/g, '')" required></div>
+                  <hr style="border:none;border-top:1px solid var(--line);margin:18px 0 14px;">
+                  <p
+                    style="font-size:0.78rem;color:var(--text-muted);margin:0 0 14px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;">
+                    Delivery Address</p>
+                  <div class="field"><label for="profile-street">Street / Building / Unit</label><input type="text"
+                      id="profile-street" placeholder="e.g. 123 Espresso Lane, Apt 2B"></div>
+                  <div class="field"><label for="profile-barangay">Barangay</label><input type="text"
+                      id="profile-barangay" placeholder="e.g. San Jose"></div>
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="profile-city">City / Municipality</label>
+                      <select id="profile-city">
+                        <option value="">Select city…</option>
+                        <option value="Bacoor">Bacoor</option>
+                        <option value="Carmona">Carmona</option>
+                        <option value="Cavite City">Cavite City</option>
+                        <option value="Dasmariñas">Dasmariñas</option>
+                        <option value="General Mariano Alvarez">General Mariano Alvarez</option>
+                        <option value="General Trias">General Trias</option>
+                        <option value="Imus">Imus</option>
+                        <option value="Kawit">Kawit</option>
+                        <option value="Maragondon">Maragondon</option>
+                        <option value="Mendez">Mendez</option>
+                        <option value="Naic">Naic</option>
+                        <option value="Noveleta">Noveleta</option>
+                        <option value="Rosario">Rosario</option>
+                        <option value="Silang">Silang</option>
+                        <option value="Tagaytay">Tagaytay</option>
+                        <option value="Tanza">Tanza</option>
+                        <option value="Ternate">Ternate</option>
+                        <option value="Trece Martires">Trece Martires</option>
+                      </select>
+                    </div>
+                    <div class="field"><label for="profile-postal">Postal Code</label><input type="text"
+                        id="profile-postal" placeholder="e.g. 4114" maxlength="4" inputmode="numeric"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+                  </div>
+                  <button type="submit" class="btn btn-dark btn-block" style="border:none;margin-top:8px;">Save
+                    Changes</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Security -->
+            <div class="settings-panel" id="panel-security">
+              <div class="settings-card">
+                <h3 class="settings-card-title">Password &amp; Security</h3>
+                <p class="settings-card-desc">Change your password or recover access if you've forgotten it.</p>
+                <div class="security-tabs">
+                  <button class="security-tab is-active" data-sec="change">I know my password</button>
+                  <button class="security-tab" data-sec="forgot">I forgot my password</button>
+                </div>
+                <div id="sec-change">
+                  <form id="change-password-form">
+                    <div class="field"><label for="current-password">Current password</label><input type="password"
+                        id="current-password" placeholder="Enter your current password" required></div>
+                    <div class="field"><label for="new-password">New password</label><input type="password"
+                        id="new-password" placeholder="At least 6 characters" required minlength="6"></div>
+                    <div class="field"><label for="confirm-password">Confirm new password</label><input type="password"
+                        id="confirm-password" placeholder="Re-enter new password" required></div>
+                    <button type="submit" class="btn btn-dark btn-block" style="border:none;">Update Password</button>
+                  </form>
+                </div>
+                <div id="sec-forgot" style="display:none;">
+                  <div
+                    style="background:var(--khaki-soft);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;">
+                    <p style="margin:0;font-size:0.875rem;color:var(--khaki-deep);line-height:1.6;">A one-time recovery
+                      code will be generated. Copy it, paste it back, then set your new password.</p>
+                  </div>
+                  <button class="btn btn-dark btn-block" style="border:none;" id="send-recovery-btn">Generate Recovery
+                    Code</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Order History -->
+            <div class="settings-panel" id="panel-orders">
+              <div class="settings-card" style="padding:20px 24px;">
+                <h3 class="settings-card-title" style="margin-bottom:16px;">Order History</h3>
+                <div id="orders-history-list"></div>
+              </div>
+            </div>
+
+            <!-- Favorites -->
+            <div class="settings-panel" id="panel-favorites">
+              <div class="settings-card" style="padding:20px 24px;">
+                <h3 class="settings-card-title" style="margin-bottom:16px;">My Favorites</h3>
+                <div id="favorites-list-container"></div>
+              </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="settings-panel" id="panel-danger">
+              <div class="danger-zone-card">
+                <h3 class="settings-card-title" style="color:var(--error);margin-bottom:6px;">⚠️ Danger Zone</h3>
+                <p class="settings-card-desc" style="margin-bottom:20px;">Permanently delete your account and all
+                  associated data. This cannot be undone.</p>
+                <button class="btn-danger" id="delete-account-btn">🗑️ Delete My Account</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-placeholder"></div>
+  <script src="static/js/main.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const user = window.getCurrentUser();
+      if (!user) {
+        window.flashMessage("Please log in to view your profile.", "error");
+        window.location.href = "login.html?next=profile.html";
+        return;
+      }
+
+      // Sidebar avatar
+      const nameParts = (user.name || "").trim().split(" ");
+      const firstName = nameParts[0] || "";
+      const lastName = nameParts.slice(1).join(" ") || "";
+      const initials = ((firstName[0] || "") + (nameParts[nameParts.length - 1]?.[0] || "")).toUpperCase();
+      document.getElementById("nav-avatar").textContent = initials || "?";
+      document.getElementById("nav-name").textContent = user.name || "—";
+      document.getElementById("nav-email").textContent = user.email || "—";
+
+      // Prefill
+      document.getElementById("profile-firstname").value = firstName;
+      document.getElementById("profile-lastname").value = lastName;
+      document.getElementById("profile-email").value = user.email || "";
+      document.getElementById("profile-phone").value = user.phone || "";
+      document.getElementById("profile-street").value = user.street || "";
+      document.getElementById("profile-barangay").value = user.barangay || "";
+      document.getElementById("profile-postal").value = user.postal_code || "";
+      const citySelect = document.getElementById("profile-city");
+      Array.from(citySelect.options).forEach(o => { if (o.value === user.city) o.selected = true; });
+
+      // Panel switching
+      const navBtns = document.querySelectorAll(".settings-nav-btn");
+      const panels = document.querySelectorAll(".settings-panel");
+      function switchPanel(target) {
+        navBtns.forEach(b => b.classList.toggle("is-active", b.dataset.panel === target));
+        panels.forEach(p => p.classList.toggle("is-active", p.id === `panel-${target}`));
+      }
+      navBtns.forEach(btn => btn.addEventListener("click", () => switchPanel(btn.dataset.panel)));
+      const hash = window.location.hash.replace("#", "");
+      if (hash) switchPanel(hash);
+
+      // Save personal info
+      document.getElementById("profile-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const fn = document.getElementById("profile-firstname").value.trim();
+        const ln = document.getElementById("profile-lastname").value.trim();
+        const fullName = [fn, ln].filter(Boolean).join(" ");
+        const phone = document.getElementById("profile-phone").value.trim();
+        const street = document.getElementById("profile-street").value.trim();
+        const barangay = document.getElementById("profile-barangay").value.trim();
+        const city = document.getElementById("profile-city").value;
+        const postal = document.getElementById("profile-postal").value.trim();
+        Swal.fire({ title: "Save changes?", icon: "question", showCancelButton: true, confirmButtonColor: "#c9a96e", cancelButtonColor: "#aaa", confirmButtonText: "Yes, save!" })
+          .then(res => {
+            if (res.isConfirmed) {
+              const ok = window.updateProfile(fullName, "", phone, street, barangay, city, postal);
+              if (ok) Swal.fire({ icon: "success", title: "Profile Updated!", timer: 2000, timerProgressBar: true, showConfirmButton: false }).then(() => window.location.reload());
+              else Swal.fire({ icon: "error", title: "Update Failed", confirmButtonColor: "#c9a96e" });
+            }
+          });
+      });
+
+      // Security tab toggle
+      document.querySelectorAll(".security-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".security-tab").forEach(t => t.classList.remove("is-active"));
+          tab.classList.add("is-active");
+          document.getElementById("sec-change").style.display = tab.dataset.sec === "change" ? "block" : "none";
+          document.getElementById("sec-forgot").style.display = tab.dataset.sec === "forgot" ? "block" : "none";
+        });
+      });
+
+      // Change password
+      document.getElementById("change-password-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const current = document.getElementById("current-password").value;
+        const newPwd = document.getElementById("new-password").value;
+        const confirm = document.getElementById("confirm-password").value;
+        const stored = window.getUsers()[user.email];
+        if (!stored || stored.password !== current) { Swal.fire({ icon: "error", title: "Wrong Password", text: "Your current password is incorrect.", confirmButtonColor: "#c9a96e" }); return; }
+        if (newPwd !== confirm) { Swal.fire({ icon: "warning", title: "Passwords Don't Match", confirmButtonColor: "#c9a96e" }); return; }
+        if (newPwd.length < 6) { Swal.fire({ icon: "warning", title: "Too Short", text: "Minimum 6 characters.", confirmButtonColor: "#c9a96e" }); return; }
+        Swal.fire({ title: "Change password?", icon: "question", showCancelButton: true, confirmButtonColor: "#c9a96e", cancelButtonColor: "#aaa", confirmButtonText: "Yes, update it" })
+          .then(res => {
+            if (res.isConfirmed) {
+              window.updateProfile(user.name, newPwd, user.phone, user.street, user.barangay, user.city, user.postal_code);
+              Swal.fire({ icon: "success", title: "Password Updated!", timer: 2000, showConfirmButton: false, timerProgressBar: true });
+              document.getElementById("change-password-form").reset();
+            }
+          });
+      });
+
+      // Forgot password recovery
+      document.getElementById("send-recovery-btn").addEventListener("click", () => {
+        const code = "BAS-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+        Swal.fire({
+          title: "Recovery Code",
+          html: `<p style="color:var(--text-muted);margin-bottom:10px;">Copy this code, then paste it below to verify your identity:</p>
+                 <div style="font-size:1.5rem;font-weight:700;letter-spacing:4px;color:#c9a96e;background:#fdf6ec;border:2px dashed #c9a96e;border-radius:8px;padding:12px 20px;margin-bottom:14px;">${code}</div>
+                 <input id="swal-recovery-input" class="swal2-input" placeholder="Paste your code here">`,
+          icon: "info", showCancelButton: true, confirmButtonColor: "#c9a96e", cancelButtonColor: "#aaa", confirmButtonText: "Verify",
+          preConfirm: () => {
+            if (document.getElementById("swal-recovery-input").value.trim().toUpperCase() !== code) { Swal.showValidationMessage("Code doesn't match. Try again."); return false; }
+            return true;
+          }
+        }).then(res => {
+          if (!res.isConfirmed) return;
+          Swal.fire({
+            title: "Set New Password",
+            html: `<input id="swal-new-pwd" class="swal2-input" type="password" placeholder="New password (min 6 chars)">
+                   <input id="swal-confirm-pwd" class="swal2-input" type="password" placeholder="Confirm new password">`,
+            icon: "info", showCancelButton: true, confirmButtonColor: "#c9a96e", cancelButtonColor: "#aaa", confirmButtonText: "Save Password",
+            preConfirm: () => {
+              const p1 = document.getElementById("swal-new-pwd").value;
+              const p2 = document.getElementById("swal-confirm-pwd").value;
+              if (!p1 || p1.length < 6) { Swal.showValidationMessage("Minimum 6 characters."); return false; }
+              if (p1 !== p2) { Swal.showValidationMessage("Passwords don't match."); return false; }
+              return p1;
+            }
+          }).then(r2 => {
+            if (r2.isConfirmed) {
+              window.updateProfile(user.name, r2.value, user.phone, user.street, user.barangay, user.city, user.postal_code);
+              Swal.fire({ icon: "success", title: "Password Reset!", timer: 2000, showConfirmButton: false, timerProgressBar: true });
+            }
+          });
+        });
+      });
+
+      // Order history
+      function renderOrderHistory() {
+        const el = document.getElementById("orders-history-list");
+        const orders = window.getOrders()
+          .filter(o => o.customer_email.toLowerCase() === user.email.toLowerCase())
+          .sort((a, b) => new Date(b.placed_at) - new Date(a.placed_at));
+        if (!orders.length) { el.innerHTML = `<div style="text-align:center;padding:32px;color:var(--text-muted);">No orders yet. <a href="menu.html" style="color:var(--khaki-deep);font-weight:600;">Browse the menu</a>!</div>`; return; }
+        el.innerHTML = orders.map(o => {
+          const d = new Date(o.placed_at);
+          const fmt = d.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) + " · " + d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+          return `<a class="order-hist-item" href="track_order.html?order_id=${o.order_id}">
+            <div><div style="font-weight:600;color:var(--text-primary);">#${o.order_id} <span>${o.delivery_option === "delivery" ? "🛵" : "🚶"}</span></div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:3px;">${fmt} · <strong style="color:var(--khaki-deep);">${o.status}</strong></div></div>
+            <div style="font-weight:700;color:var(--text-primary);">&#8369;${o.total.toFixed(2)}</div></a>`;
+        }).join("");
+      }
+
+      // Favorites
+      function renderFavorites() {
+        const el = document.getElementById("favorites-list-container");
+        const ids = window.getFavorites(user.email);
+        const items = window.MENU.filter(m => ids.includes(m.id));
+        if (!items.length) { el.innerHTML = `<div style="text-align:center;padding:32px;color:var(--text-muted);">No favorites yet. <a href="menu.html" style="color:var(--khaki-deep);font-weight:600;">Browse the menu</a>!</div>`; return; }
+        el.innerHTML = items.map(item => `
+          <div class="fav-card">
+            <div class="fav-thumb"><img src="${item.image}" alt="${item.name}"></div>
+            <div style="flex:1;"><div class="fav-name">${item.name}</div><div class="fav-price">&#8369;${item.price.toFixed(2)}</div></div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <a href="product.html?id=${item.id}" class="btn btn-line btn-small" style="padding:6px 14px;font-size:0.75rem;">Order</a>
+              <button class="wishlist-btn is-active" data-id="${item.id}" aria-label="Remove" style="position:static;width:30px;height:30px;font-size:0.9rem;">♥</button>
+            </div>
+          </div>`).join("");
+      }
+
+      // Delete account
+      document.getElementById("delete-account-btn").addEventListener("click", () => {
+        Swal.fire({
+          title: "Delete your account?",
+          html: `<p style="color:var(--text-muted);">This permanently removes all your data — orders, favorites, and profile. <strong>This cannot be undone.</strong></p>
+                 <p style="margin-top:12px;">Type <strong style="color:var(--error);">DELETE</strong> to confirm:</p>`,
+          input: "text", inputAttributes: { placeholder: "Type DELETE here" },
+          icon: "warning", showCancelButton: true, confirmButtonColor: "#B94A38", cancelButtonColor: "#aaa",
+          confirmButtonText: "Yes, delete my account",
+          preConfirm: val => { if (val !== "DELETE") { Swal.showValidationMessage("Type DELETE exactly to confirm."); return false; } return true; }
+        }).then(res => {
+          if (res.isConfirmed) {
+            const users = window.getUsers();
+            delete users[user.email];
+            window.saveUsers(users);
+            window.setCurrentUser(null);
+            sessionStorage.removeItem("cafe_cart");
+            localStorage.removeItem(`cafe_favorites_${user.email}`);
+            Swal.fire({ icon: "success", title: "Account Deleted", text: "Your account has been permanently removed.", timer: 2500, showConfirmButton: false, timerProgressBar: true })
+              .then(() => { window.location.href = "index.html"; });
+          }
+        });
+      });
+
+      window.addEventListener("favorites-updated", renderFavorites);
+      renderOrderHistory();
+      renderFavorites();
+    });
+  </script>
+</body>
+
+</html>

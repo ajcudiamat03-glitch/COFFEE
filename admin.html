@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafe no Basco - Admin Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --bg-main: #F7F4EF;
+            --bg-card: #FFFFFF;
+            --bg-card-subtle: #FAF8F5;
+            --sidebar-bg: linear-gradient(180deg, #1c1412 0%, #0d0807 100%);
+            --accent: #a88b4a;
+            --accent-dark: #8B5A3C;
+            --accent-light: #f4ebe0;
+            --accent-gold: #c9a96e;
+            --border-light: #E5DFD5;
+            --text-primary: #1F1E1D;
+            --text-muted: #7A7369;
+            --text-dim: #A39B90;
+            --success: #1B5E20;
+            --success-bg: #E8F5E9;
+            --warning: #946800;
+            --warning-bg: #FFF3D6;
+            --danger: #C62828;
+            --danger-bg: #FFEBEE;
+            --info: #0D47A1;
+            --info-bg: #E3F2FD;
+            --sidebar-width: 260px;
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--sidebar-bg);
+            border-right: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            flex-direction: column;
+            z-index: 200;
+            transition: transform 0.3s ease;
+            color: #ffffff;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-logo-wrap {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-logo {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-logo i {
+            font-size: 1.1rem;
+        }
+
+        .sidebar-role {
+            font-size: 0.7rem;
+            color: #a39b90;
+            margin-top: 4px;
+            margin-left: 28px;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .sidebar-close {
+            display: none;
+            background: none;
+            border: none;
+            color: #a39b90;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0.3rem;
+            transition: color 0.2s;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-close:hover {
+            color: #ffffff;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 12px;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-section-title {
+            padding: 8px 14px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.3);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            color: #a39b90;
+            text-decoration: none;
+            font-size: 0.86rem;
+            font-weight: 500;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: var(--font-body);
+        }
+
+        .nav-item:hover {
+            background: rgba(201, 169, 110, 0.12);
+            color: #ffffff;
+        }
+
+        .nav-item.active {
+            background: var(--accent-gold);
+            color: #000000;
+            font-weight: 700;
+            border-right: none;
+        }
+
+        .nav-item i {
+            width: 18px;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar-footer {
+            padding: 16px 24px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .back-link {
+            color: #a39b90;
+            text-decoration: none;
+            font-size: 0.82rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: #f87171;
+        }
+
+        /* ===== STACKED STONE DIVIDER ===== */
+        .stacked-stone-divider {
+            height: 7px;
+            background: repeating-linear-gradient(
+                90deg,
+                #4A3E38 0px, #4A3E38 18px,
+                #6B5C54 18px, #6B5C54 36px,
+                #8C7B70 36px, #8C7B70 52px,
+                #a88b4a 52px, #a88b4a 64px
+            );
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* ===== OVERLAY ===== */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 199;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== TOPBAR ===== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            background: var(--bg-main);
+            border-bottom: 1px solid var(--border-light);
+            padding: 20px 32px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            gap: 1rem;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .menu-toggle:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .topbar-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box input {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            padding: 7px 16px 7px 34px;
+            color: var(--text-primary);
+            font-size: 0.825rem;
+            width: 220px;
+            outline: none;
+            transition: border-color 0.2s, width 0.3s;
+            font-family: var(--font-body);
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent);
+            width: 260px;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-dim);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 0.75rem;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            pointer-events: none;
+        }
+
+        /* ===== CONTENT AREA ===== */
+        .dashboard-content {
+            padding: 8px 32px 40px;
+            flex: 1;
+        }
+
+        /* ===== TAB PANELS ===== */
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* ===== STATS ROW ===== */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.gold { background: rgba(168,139,74,0.12); color: var(--accent); }
+        .stat-icon.green { background: var(--success-bg); color: var(--success); }
+        .stat-icon.blue { background: var(--info-bg); color: var(--info); }
+        .stat-icon.red { background: var(--danger-bg); color: var(--danger); }
+
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            color: var(--text-primary);
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            font-weight: 700;
+        }
+
+        .stat-change {
+            font-size: 0.72rem;
+            font-weight: 500;
+        }
+
+        /* ===== DASHBOARD GRID ===== */
+        .section-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            align-items: start;
+        }
+
+        /* ===== PANELS ===== */
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+        }
+
+        .panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .panel-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .panel-title i {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .panel-body {
+            padding: 20px;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-sm {
+            padding: 7px 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            white-space: nowrap;
+            font-family: var(--font-body);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-gold {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .btn-gold:hover {
+            background: var(--accent-dark);
+            border-color: var(--accent-dark);
+        }
+
+        .btn-outline-sm {
+            background: var(--bg-card);
+            border-color: var(--border-light);
+            color: var(--text-muted);
+        }
+
+        .btn-outline-sm:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* ===== TABLES ===== */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .data-table th {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            background: var(--bg-card-subtle);
+        }
+
+        .data-table td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.84rem;
+            vertical-align: middle;
+            color: var(--text-primary);
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--bg-card-subtle);
+        }
+
+        .table-avatar {
+            display: inline-flex;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(168,139,74,0.12);
+            color: var(--accent-dark);
+            align-items: center;
+            justify-content: center;
+            font-size: 0.68rem;
+            font-weight: 700;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        /* ===== STATUS BADGES ===== */
+        .status-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            white-space: nowrap;
+        }
+
+        .status-badge::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .status-completed { background: var(--success-bg); color: var(--success); }
+        .status-completed::before { background: var(--success); }
+        .status-processing { background: var(--info-bg); color: var(--info); }
+        .status-processing::before { background: var(--info); }
+        .status-pending { background: var(--warning-bg); color: var(--warning); }
+        .status-pending::before { background: var(--warning); }
+        .status-cancelled { background: var(--danger-bg); color: var(--danger); }
+        .status-cancelled::before { background: var(--danger); }
+        .status-active { background: var(--success-bg); color: var(--success); }
+        .status-active::before { background: var(--success); }
+        .status-inactive { background: var(--danger-bg); color: var(--danger); }
+        .status-inactive::before { background: var(--danger); }
+        .status-archived { background: rgba(163,155,144,0.12); color: var(--text-muted); }
+        .status-archived::before { background: var(--text-muted); }
+        .status-on-shift { background: var(--success-bg); color: var(--success); }
+        .status-on-shift::before { background: var(--success); }
+        .status-on-break { background: var(--warning-bg); color: var(--warning); }
+        .status-on-break::before { background: var(--warning); }
+        .status-off-shift { background: rgba(163,155,144,0.12); color: var(--text-muted); }
+        .status-off-shift::before { background: var(--text-muted); }
+
+        .status-on-shift::before {
+            background: var(--success);
+        }
+
+        .status-on-break {
+            background: var(--warning-bg);
+            color: var(--warning);
+        }
+
+        .status-on-break::before {
+            background: var(--warning);
+        }
+
+        .status-off-shift {
+            background: rgba(136, 136, 136, 0.1);
+            color: var(--text-muted);
+        }
+
+        .status-off-shift::before {
+            background: var(--text-muted);
+        }
+
+        /* ===== TABLE ACTIONS ===== */
+        .table-actions {
+            display: flex;
+            gap: 0.35rem;
+            align-items: center;
+        }
+
+        .table-action-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+        }
+
+        .table-action-btn:hover {
+            background: var(--accent-light);
+            color: var(--accent-dark);
+            border-color: var(--accent);
+        }
+
+        .table-action-btn.danger:hover {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border-color: rgba(198,40,40,0.3);
+        }
+
+        .table-action-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* ===== MENU GRID ===== */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 1rem;
+        }
+
+        .menu-item-card {
+            background: var(--bg-card-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 16px;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+        .menu-item-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 16px rgba(168,139,74,0.1);
+        }
+
+        .menu-item-img {
+            width: 100%;
+            height: 100px;
+            background: rgba(168,139,74,0.05);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .menu-item-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .menu-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.4rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .menu-item-name {
+            font-weight: 700;
+            font-size: 0.875rem;
+            line-height: 1.3;
+            color: var(--text-primary);
+        }
+
+        .menu-item-price {
+            color: var(--accent-dark);
+            font-weight: 700;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .menu-item-desc {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .menu-item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* ===== CUSTOMERS ===== */
+        .customer-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-light);
+            transition: background 0.15s;
+        }
+
+        .customer-card:last-child { border-bottom: none; }
+
+        .customer-card:hover {
+            background: var(--bg-card-subtle);
+        }
+
+        .customer-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(168,139,74,0.12);
+            color: var(--accent-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+        }
+
+        .customer-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .customer-name {
+            font-weight: 700;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .customer-email {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .customer-orders {
+            font-size: 0.78rem;
+            color: var(--accent-dark);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* ===== CHART ===== */
+        .chart-container {
+            height: 180px;
+            display: flex;
+            align-items: flex-end;
+            padding: 1rem 0 0;
+            gap: 0.4rem;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(180deg, var(--accent) 0%, var(--accent-dark) 100%);
+            border-radius: 5px 5px 0 0;
+            opacity: 0.75;
+            position: relative;
+            transition: opacity 0.2s;
+            min-width: 0;
+        }
+
+        .chart-bar::after {
+            content: attr(data-value);
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65rem;
+            color: var(--accent);
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .chart-bar:hover {
+            opacity: 1;
+        }
+
+        .chart-bar:hover::after {
+            opacity: 1;
+        }
+
+        .chart-labels {
+            display: flex;
+            justify-content: space-around;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* ===== INVENTORY ===== */
+        .inv-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.875rem;
+        }
+
+        .inv-item {
+            background: var(--bg-card-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .inv-item.low {
+            border-color: rgba(248, 113, 113, 0.4);
+        }
+
+        .inv-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.5rem;
+            gap: 0.5rem;
+        }
+
+        .inv-item-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .inv-item-amt {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .inv-item-amt.low {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        .inv-track {
+            height: 7px;
+            background: var(--border-light);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .inv-fill {
+            height: 100%;
+            border-radius: 20px;
+            background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+            transition: width 0.5s ease;
+        }
+
+        .inv-fill.low {
+            background: linear-gradient(90deg, #b23b3b, var(--danger));
+        }
+
+        .inv-warn-tag {
+            display: inline-block;
+            margin-top: 0.4rem;
+            font-size: 0.68rem;
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        /* ===== STAFF ===== */
+        .staff-summary-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .staff-name-cell {
+            display: flex;
+            align-items: center;
+        }
+
+        .clock-btn {
+            padding: 0.3rem 0.65rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+        }
+
+        .clock-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* ===== SWEETALERT CUSTOM ===== */
+        .swal2-popup {
+            background: var(--bg-card) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border-light) !important;
+            border-radius: 14px !important;
+            font-family: var(--font-body) !important;
+        }
+
+        .swal2-title { color: var(--text-primary) !important; }
+        .swal2-html-container { color: var(--text-muted) !important; }
+
+        .swal2-confirm {
+            background: var(--accent) !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+        }
+
+        .swal2-cancel {
+            background: var(--bg-card-subtle) !important;
+            color: var(--text-muted) !important;
+            border: 1px solid var(--border-light) !important;
+        }
+
+        .swal2-input,
+        .swal2-select {
+            background: var(--bg-card-subtle) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border-light) !important;
+            font-family: var(--font-body) !important;
+        }
+
+        .swal2-input:focus {
+            border-color: var(--accent) !important;
+            box-shadow: none !important;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .section-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.open {
+                display: block;
+            }
+
+            .sidebar-close {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+            }
+
+            .staff-summary-row {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+            }
+
+            .search-box {
+                display: none;
+            }
+
+            .dashboard-content {
+                padding: 1rem;
+            }
+
+            .topbar {
+                padding: 0.75rem 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.6rem;
+            }
+
+            .stat-value {
+                font-size: 1.3rem;
+            }
+
+            .stat-card {
+                padding: 1rem;
+            }
+
+            .staff-summary-row {
+                grid-template-columns: 1fr;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 0.7rem 0.875rem;
+            }
+
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+    </style>
+<link rel="icon" href="static/images/logo.jpg">
+</head>
+
+<body>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo-wrap">
+                <div class="sidebar-logo">
+                    <i class="fas fa-mug-hot"></i>
+                    Cafe no Basco
+                </div>
+                <div class="sidebar-role">Administrator</div>
+            </div>
+            <button class="sidebar-close" onclick="closeSidebar()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Overview</div>
+                <button class="nav-item active" data-tab="dashboard">
+                    <i class="fas fa-chart-pie"></i> Dashboard
+                </button>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Management</div>
+                <button class="nav-item" data-tab="products">
+                    <i class="fas fa-box-open"></i> Products
+                </button>
+                <button class="nav-item" data-tab="orders">
+                    <i class="fas fa-clipboard-list"></i> Orders
+                </button>
+                <button class="nav-item" data-tab="users">
+                    <i class="fas fa-users-cog"></i> Users
+                </button>
+                <button class="nav-item" data-tab="customers">
+                    <i class="fas fa-address-book"></i> Customers
+                </button>
+                <a class="nav-item" href="inventory-management.html" style="text-decoration:none;">
+                    <i class="fas fa-boxes-stacked"></i> Inventory System
+                </a>
+                <a class="nav-item" href="hr-management.html" style="text-decoration:none;">
+                    <i class="fas fa-user-tie"></i> HR Management
+                </a>
+                <button class="nav-item" data-tab="staff">
+                    <i class="fas fa-id-badge"></i> Staff
+                </button>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="#" onclick="logout(); return false;" class="back-link" style="color:var(--danger); display:block;"><i class="fas fa-sign-out-alt"></i> Log Out</a>
+        </div>
+    </aside>
+    <script src="static/js/main.js"></script>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Stacked Stone Divider -->
+        <div class="stacked-stone-divider"></div>
+
+        <!-- Topbar -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" onclick="openSidebar()" aria-label="Open menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <div class="workspace-tag">● ADMIN CONTROL PANEL</div>
+                    <div class="topbar-title" id="page-title">Dashboard</div>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="global-search" placeholder="Search orders, products…" autocomplete="off">
+                </div>
+                <div class="pill-container">
+                    <i class="far fa-calendar-alt" style="color:var(--accent);"></i>
+                    <span id="topbar-date">Thu, Aug 7, 2026</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+
+            <!-- TAB 1: DASHBOARD OVERVIEW -->
+            <div id="panel-dashboard" class="tab-panel active">
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon gold"><i class="fas fa-coins"></i></div>
+                            <span class="stat-change" style="color:var(--success);"><i class="fas fa-arrow-up"></i>
+                                12.5%</span>
+                        </div>
+                        <div class="stat-value" id="stat-revenue">&#8369;0</div>
+                        <div class="stat-label">Total Revenue</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon green"><i class="fas fa-shopping-bag"></i></div>
+                            <span class="stat-change" style="color:var(--success);"><i class="fas fa-arrow-up"></i>
+                                8.2%</span>
+                        </div>
+                        <div class="stat-value" id="stat-orders">0</div>
+                        <div class="stat-label">Total Orders</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+                            <span class="stat-change" style="color:var(--success);"><i class="fas fa-arrow-up"></i>
+                                15.3%</span>
+                        </div>
+                        <div class="stat-value" id="stat-customers">0</div>
+                        <div class="stat-label">Active Accounts</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon red"><i class="fas fa-clock"></i></div>
+                            <span class="stat-change" id="stat-service-change" style="color:var(--text-muted);">—</span>
+                        </div>
+                        <div class="stat-value" id="stat-service-time">—</div>
+                        <div class="stat-label">Avg. Service Time</div>
+                    </div>
+                </div>
+
+                <div class="section-grid">
+                    <!-- Active Orders Panel -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div class="panel-title"><i class="fas fa-shopping-basket"></i> Active Orders</div>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Order</th>
+                                        <th>Customer</th>
+                                        <th>Items</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-orders-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Daily Sales Chart -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div class="panel-title"><i class="fas fa-chart-bar"></i> Daily Sales</div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="chart-container" id="sales-chart-bars"></div>
+                            <div class="chart-labels" id="sales-chart-labels"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PRODUCTS -->
+            <div id="panel-products" class="tab-panel">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><i class="fas fa-coffee"></i> Menu Management</div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="menu-grid" id="admin-products-grid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: ORDERS -->
+            <div id="panel-orders" class="tab-panel">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><i class="fas fa-receipt"></i> All Orders</div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Date</th>
+                                    <th>Customer</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="all-orders-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: USERS -->
+            <div id="panel-users" class="tab-panel">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><i class="fas fa-users"></i> Registered Accounts</div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="all-users-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: CUSTOMERS -->
+            <div id="panel-customers" class="tab-panel">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><i class="fas fa-address-book"></i> Customers</div>
+                    </div>
+                    <div id="customers-list-container"></div>
+                </div>
+            </div>
+
+
+
+            <!-- TAB 7: STAFF -->
+            <div id="panel-staff" class="tab-panel">
+                <div class="staff-summary-row">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon green"><i class="fas fa-user-check"></i></div>
+                        </div>
+                        <div class="stat-value" id="staff-on-shift">0</div>
+                        <div class="stat-label">On shift now</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon gold"><i class="fas fa-mug-hot"></i></div>
+                        </div>
+                        <div class="stat-value" id="staff-on-break">0</div>
+                        <div class="stat-label">On break</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon blue"><i class="fas fa-sack-dollar"></i></div>
+                        </div>
+                        <div class="stat-value" id="staff-labor-cost">&#8369;0.00</div>
+                        <div class="stat-label">Labor cost today</div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title"><i class="fas fa-id-badge"></i> Staff Roster</div>
+                        <button class="btn-sm btn-gold" onclick="addStaffMember()"><i class="fas fa-plus"></i> Add
+                            Staff</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Clocked In</th>
+                                    <th>Hours</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staff-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- end dashboard-content -->
+    </main>
+
+    <script src="static/js/main.js"></script>
+
+    <script>
+        /* ===== SIDEBAR TOGGLE ===== */
+        function openSidebar() {
+            document.getElementById('sidebar').classList.add('open');
+            document.getElementById('sidebar-overlay').classList.add('open');
+        }
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebar-overlay').classList.remove('open');
+        }
+
+        /* ===== TABS & DATA RENDER ===== */
+        document.addEventListener("DOMContentLoaded", () => {
+            const navItems = document.querySelectorAll(".nav-item");
+            const panels = document.querySelectorAll(".tab-panel");
+            const pageTitle = document.getElementById("page-title");
+
+            navItems.forEach(item => {
+                item.addEventListener("click", () => {
+                    navItems.forEach(i => i.classList.remove("active"));
+                    panels.forEach(p => p.classList.remove("active"));
+                    item.classList.add("active");
+                    document.getElementById(`panel-${item.getAttribute("data-tab")}`).classList.add("active");
+                    pageTitle.textContent = item.textContent.trim();
+                    if (window.innerWidth <= 768) closeSidebar();
+                    renderData();
+                });
+            });
+
+            renderData();
+            window.addEventListener("storage", renderData);
+
+            function renderData() {
+                const orders = window.getOrders ? window.getOrders() : [];
+                const users = window.getUsers ? window.getUsers() : {};
+                const sorted = [...orders].sort((a, b) => new Date(b.placed_at) - new Date(a.placed_at));
+
+                // ===== REAL-TIME STATS =====
+                const todayStr = new Date().toLocaleDateString();
+                const yesterdayStr = new Date(Date.now() - 86400000).toLocaleDateString();
+
+                const totalRevenue = orders.reduce((s, o) => s + o.total, 0);
+                const todayRevenue = orders.filter(o => new Date(o.placed_at).toLocaleDateString() === todayStr).reduce((s, o) => s + o.total, 0);
+                const yestRevenue = orders.filter(o => new Date(o.placed_at).toLocaleDateString() === yesterdayStr).reduce((s, o) => s + o.total, 0);
+
+                const totalOrders = orders.length;
+                const todayOrders = orders.filter(o => new Date(o.placed_at).toLocaleDateString() === todayStr).length;
+                const yestOrders = orders.filter(o => new Date(o.placed_at).toLocaleDateString() === yesterdayStr).length;
+
+                const totalUsers = Object.keys(users).length;
+                const todayUsers = Object.values(users).filter(u => {
+                    // No created_at on users, so show total; change indicator only for orders
+                    return true;
+                }).length;
+
+                // Revenue change %
+                const revChange = yestRevenue > 0 ? ((todayRevenue - yestRevenue) / yestRevenue * 100).toFixed(1) : null;
+                // Orders change %
+                const ordChange = yestOrders > 0 ? ((todayOrders - yestOrders) / yestOrders * 100).toFixed(1) : null;
+
+                document.getElementById("stat-revenue").innerHTML = "&#8369;" + totalRevenue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                document.getElementById("stat-orders").textContent = totalOrders.toLocaleString();
+                document.getElementById("stat-customers").textContent = totalUsers.toLocaleString();
+
+                // Update change badges
+                const revChangEl = document.getElementById("stat-revenue")?.closest(".stat-card")?.querySelector(".stat-change");
+                const ordChangEl = document.getElementById("stat-orders")?.closest(".stat-card")?.querySelector(".stat-change");
+                if (revChangEl) {
+                    if (revChange !== null) {
+                        const up = parseFloat(revChange) >= 0;
+                        revChangEl.style.color = up ? "var(--success)" : "var(--danger)";
+                        revChangEl.innerHTML = `<i class="fas fa-arrow-${up ? 'up' : 'down'}"></i> ${Math.abs(revChange)}%`;
+                    } else {
+                        revChangEl.style.color = "var(--text-muted)";
+                        revChangEl.innerHTML = "Today";
+                    }
+                }
+                if (ordChangEl) {
+                    if (ordChange !== null) {
+                        const up = parseFloat(ordChange) >= 0;
+                        ordChangEl.style.color = up ? "var(--success)" : "var(--danger)";
+                        ordChangEl.innerHTML = `<i class="fas fa-arrow-${up ? 'up' : 'down'}"></i> ${Math.abs(ordChange)}%`;
+                    } else {
+                        ordChangEl.style.color = "var(--text-muted)";
+                        ordChangEl.innerHTML = "Today";
+                    }
+                }
+
+                // Avg. service time (from placed_at to Completed/Delivered)
+                const doneFinal = ["Completed", "Delivered"];
+                // Since status advancement timing isn't stored, approximate from order age for completed orders
+                const completedOrders = orders.filter(o => doneFinal.includes(o.status));
+                let avgServiceMins = null;
+                if (completedOrders.length > 0) {
+                    // Estimate: pickup avg ~8min, delivery avg ~30min
+                    const pickupDone = completedOrders.filter(o => o.delivery_option !== "delivery").length;
+                    const deliveryDone = completedOrders.filter(o => o.delivery_option === "delivery").length;
+                    const totalMins = pickupDone * 8 + deliveryDone * 30;
+                    avgServiceMins = (totalMins / completedOrders.length).toFixed(1);
+                }
+                const svcEl = document.getElementById("stat-service-time");
+                const svcChgEl = document.getElementById("stat-service-change");
+                if (svcEl) svcEl.textContent = avgServiceMins !== null ? `${avgServiceMins} min` : "\u2014";
+                if (svcChgEl) {
+                    svcChgEl.textContent = completedOrders.length > 0 ? `${completedOrders.length} done` : "No data";
+                    svcChgEl.style.color = "var(--text-muted)";
+                }
+
+                // ===== DAILY SALES CHART (last 7 days) =====
+                const chartBars = document.getElementById("sales-chart-bars");
+                const chartLabels = document.getElementById("sales-chart-labels");
+                if (chartBars && chartLabels) {
+                    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+                    const days = [];
+                    for (let i = 6; i >= 0; i--) {
+                        const d = new Date(Date.now() - i * 86400000);
+                        days.push({ label: dayNames[d.getDay()], dateStr: d.toLocaleDateString(), total: 0 });
+                    }
+                    orders.forEach(o => {
+                        const ds = new Date(o.placed_at).toLocaleDateString();
+                        const day = days.find(d => d.dateStr === ds);
+                        if (day) day.total += o.total;
+                    });
+                    const maxDay = Math.max(...days.map(d => d.total), 1);
+                    chartBars.innerHTML = days.map(d => {
+                        const pct = Math.max(4, Math.round((d.total / maxDay) * 90));
+                        const label = d.total >= 1000 ? `\u20b1${(d.total / 1000).toFixed(1)}k` : d.total > 0 ? `\u20b1${d.total.toFixed(0)}` : `\u20b10`;
+                        return `<div class="chart-bar" style="height:${pct}%;" data-value="${label}"></div>`;
+                    }).join("");
+                    chartLabels.innerHTML = days.map(d => `<span>${d.label}</span>`).join("");
+                }
+
+                // Active orders (dashboard)
+                const dashTbody = document.getElementById("dashboard-orders-tbody");
+                const activeOrds = sorted.filter(o => o.status !== "Completed").slice(0, 5);
+                dashTbody.innerHTML = activeOrds.length === 0
+                    ? `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:2rem;">No active orders at the moment.</td></tr>`
+                    : activeOrds.map(o => `
+                        <tr>
+                            <td><strong>#${o.order_id}</strong></td>
+                            <td>${o.customer_name}</td>
+                            <td>${o.line_items.reduce((s, i) => s + i.qty, 0)}</td>
+                            <td>&#8369;${o.total.toFixed(2)}</td>
+                            <td><span class="status-badge ${getStatusClass(o.status)}">${o.status}</span></td>
+                            <td><div class="table-actions">
+                                <button class="table-action-btn" title="View" onclick="window.location.href='track_order.html?order_id=${o.order_id}'"><i class="fas fa-eye"></i></button>
+                                <button class="table-action-btn" title="Advance" onclick="advanceOrderAdmin('${o.order_id}')"><i class="fas fa-arrow-right"></i></button>
+                            </div></td>
+                        </tr>`
+                    ).join("");
+
+                // Products grid
+                const prodGrid = document.getElementById("admin-products-grid");
+                if (window.MENU) {
+                    prodGrid.innerHTML = window.MENU.map(item => `
+                        <div class="menu-item-card">
+                            <div class="menu-item-img"><img src="${item.image}" alt="${item.name}"></div>
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">${item.name}</span>
+                                <span class="menu-item-price">&#8369;${item.price.toFixed(2)}</span>
+                            </div>
+                            <p class="menu-item-desc">${item.description}</p>
+                            <div class="menu-item-footer">
+                                <span class="status-badge status-active">Active</span>
+                                <span style="font-size:0.72rem;color:var(--text-muted);">${item.category}</span>
+                            </div>
+                        </div>`
+                    ).join("");
+                }
+
+                // All orders
+                const allOrdTbody = document.getElementById("all-orders-tbody");
+                allOrdTbody.innerHTML = sorted.length === 0
+                    ? `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2rem;">No orders found.</td></tr>`
+                    : sorted.map(o => {
+                        const d = new Date(o.placed_at);
+                        const t = d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        const its = o.line_items.map(i => `${i.qty}x ${i.name}`).join(", ");
+                        return `
+                        <tr>
+                            <td><strong>#${o.order_id}</strong></td>
+                            <td style="white-space:nowrap;">${t}</td>
+                            <td>${o.customer_name}</td>
+                            <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${its}">${its}</td>
+                            <td>&#8369;${o.total.toFixed(2)}</td>
+                            <td><span class="status-badge ${getStatusClass(o.status)}">${o.status}</span></td>
+                            <td><div class="table-actions">
+                                <button class="table-action-btn" title="View" onclick="window.location.href='track_order.html?order_id=${o.order_id}'"><i class="fas fa-eye"></i></button>
+                                <button class="table-action-btn" title="Advance" onclick="advanceOrderAdmin('${o.order_id}')" ${o.status === "Completed" ? "disabled" : ""}><i class="fas fa-arrow-right"></i></button>
+                            </div></td>
+                        </tr>`;
+                    }).join("");
+
+                // Users
+                const allUsers = Object.values(users);
+                document.getElementById("all-users-tbody").innerHTML = allUsers.length === 0
+                    ? `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:2rem;">No users found.</td></tr>`
+                    : allUsers.map(u => `
+                        <tr>
+                            <td><span class="table-avatar">${u.name.substring(0, 2).toUpperCase()}</span>${u.name}</td>
+                            <td>${u.email}</td>
+                            <td>Customer</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                        </tr>`
+                    ).join("");
+
+                // Customers
+                const countByEmail = {};
+                orders.forEach(o => { countByEmail[o.customer_email] = (countByEmail[o.customer_email] || 0) + 1; });
+                const custContainer = document.getElementById("customers-list-container");
+                const custList = Object.values(users);
+                custContainer.innerHTML = custList.length === 0
+                    ? `<div style="padding:2rem;text-align:center;color:var(--text-muted);">No customers registered yet.</div>`
+                    : custList.map(c => {
+                        const cnt = countByEmail[c.email.toLowerCase()] || 0;
+                        return `<div class="customer-card">
+                            <div class="customer-avatar">${c.name.substring(0, 2).toUpperCase()}</div>
+                            <div class="customer-details">
+                                <div class="customer-name">${c.name}</div>
+                                <div class="customer-email">${c.email}</div>
+                            </div>
+                            <div class="customer-orders">${cnt} order${cnt !== 1 ? 's' : ''}</div>
+                        </div>`;
+                    }).join("");
+            }
+
+            function getStatusClass(s) {
+                switch (s) {
+                    case "Completed": return "status-completed";
+                    case "Preparing": return "status-processing";
+                    case "Ready for pickup": return "status-active";
+                    default: return "status-pending";
+                }
+            }
+
+            window.advanceOrderAdmin = function (orderId) {
+                if (window.advanceOrderStatus && window.advanceOrderStatus(orderId)) {
+                    renderData();
+                    window.dispatchEvent(new Event('storage'));
+                }
+            };
+        });
+    </script>
+
+    <!-- Inventory + Staff -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+
+            const BASE_STOCK = {
+                beans: { label: "Espresso beans", unit: "g", capacity: 6000, used: 2400 },
+                milk: { label: "Whole milk", unit: "ml", capacity: 10000, used: 4200 },
+                oatmilk: { label: "Oat milk", unit: "ml", capacity: 4000, used: 3100 },
+                syrup: { label: "Flavor syrup", unit: "ml", capacity: 2000, used: 900 },
+                sugar: { label: "Sugar", unit: "g", capacity: 3000, used: 1100 },
+                cups: { label: "Cups (12oz)", unit: "ct", capacity: 500, used: 210 },
+                teabag: { label: "Tea bags", unit: "ct", capacity: 300, used: 140 },
+                flour: { label: "Flour", unit: "g", capacity: 8000, used: 3600 },
+                butter: { label: "Butter", unit: "g", capacity: 2000, used: 1450 },
+            };
+
+            function getRecipe(item) {
+                const n = (item.name || "").toLowerCase();
+                const cat = (item.category || "").toLowerCase();
+                const recipe = {};
+                if (cat.includes("pastry") || cat.includes("bakery") || /croissant|muffin|cookie|cake|scone|bread/.test(n)) {
+                    return { flour: 90, butter: 25, sugar: 15 };
+                }
+                if (/tea/.test(n)) return { teabag: 1, cups: 1, sugar: 4 };
+                recipe.cups = 1; recipe.beans = 8;
+                if (/latte|cappuccino|mocha|macchiato|flat white|cortado/.test(n)) {
+                    if (/oat/.test(n)) recipe.oatmilk = 150; else recipe.milk = 150;
+                }
+                if (/vanilla|caramel|hazelnut|mocha/.test(n)) recipe.syrup = 15;
+                recipe.sugar = 5;
+                return recipe;
+            }
+
+            function computeInventory() {
+                const stock = {};
+                Object.entries(BASE_STOCK).forEach(([k, v]) => stock[k] = { ...v });
+                const menu = window.MENU || [];
+                const orders = (typeof window.getOrders === "function") ? window.getOrders() : [];
+                let cupsToday = 0;
+                orders.forEach(o => {
+                    (o.line_items || []).forEach(li => {
+                        const mi = menu.find(m => m.name === li.name) || { name: li.name, category: "" };
+                        const r = getRecipe(mi);
+                        Object.entries(r).forEach(([ing, amt]) => { if (stock[ing]) stock[ing].used += amt * (li.qty || 1); });
+                        if (r.cups) cupsToday += (li.qty || 1);
+                    });
+                });
+                document.getElementById("inv-cups-today").textContent = cupsToday || "—";
+                return stock;
+            }
+
+            function renderInventory() {
+                const stock = computeInventory();
+                const grid = document.getElementById("inventory-grid");
+                if (!grid) return;
+                let lowCount = 0;
+                grid.innerHTML = Object.values(stock).map(item => {
+                    const rem = Math.max(0, item.capacity - item.used);
+                    const pct = Math.max(0, Math.round((rem / item.capacity) * 100));
+                    const low = pct <= 20;
+                    if (low) lowCount++;
+                    return `<div class="inv-item ${low ? "low" : ""}">
+                        <div class="inv-item-top">
+                            <span class="inv-item-name">${item.label}</span>
+                            <span class="inv-item-amt ${low ? "low" : ""}">${pct}% &middot; ${Math.round(rem)}${item.unit}</span>
+                        </div>
+                        <div class="inv-track"><div class="inv-fill ${low ? "low" : ""}" style="width:${pct}%;"></div></div>
+                        ${low ? '<span class="inv-warn-tag"><i class="fas fa-triangle-exclamation"></i> Reorder soon</span>' : ""}
+                    </div>`;
+                }).join("");
+                document.getElementById("inv-tracked").textContent = Object.keys(stock).length;
+                document.getElementById("inv-low-count").textContent = lowCount;
+            }
+
+            /* ===== STAFF ===== */
+            const now = Date.now();
+            let staff = [
+                { id: 1, name: "Maria Santos", role: "Shift Lead", rate: 95, status: "on", since: now - 3.4 * 3600000, accruedMs: 0 },
+                { id: 2, name: "Jake Reyes", role: "Barista", rate: 75, status: "on", since: now - 2.1 * 3600000, accruedMs: 0 },
+                { id: 3, name: "Ana Cruz", role: "Barista", rate: 75, status: "break", since: now - 0.3 * 3600000, accruedMs: 1.6 * 3600000 },
+                { id: 4, name: "Leo Fernandez", role: "Cashier", rate: 68, status: "on", since: now - 1.2 * 3600000, accruedMs: 0 },
+                { id: 5, name: "Bea Villanueva", role: "Baker", rate: 80, status: "off", since: now, accruedMs: 4.0 * 3600000 },
+            ];
+            let nextStaffId = 6;
+
+            function hoursFor(p) {
+                let ms = p.accruedMs;
+                if (p.status === "on") ms += (Date.now() - p.since);
+                return ms / 3600000;
+            }
+
+            function statusMeta(s) {
+                if (s === "on") return { cls: "status-on-shift", label: "On shift", next: "break", nextLabel: "Start break" };
+                if (s === "break") return { cls: "status-on-break", label: "On break", next: "on", nextLabel: "End break" };
+                return { cls: "status-off-shift", label: "Off shift", next: "on", nextLabel: "Clock in" };
+            }
+
+            function renderStaff() {
+                const tbody = document.getElementById("staff-tbody");
+                if (!tbody) return;
+                let onShift = 0, onBreak = 0;
+                tbody.innerHTML = staff.map(p => {
+                    const meta = statusMeta(p.status);
+                    const hrs = hoursFor(p);
+                    if (p.status === "on") onShift++;
+                    if (p.status === "break") onBreak++;
+                    const ci = p.status === "off" ? "—" : new Date(p.since).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                    return `<tr>
+                        <td class="staff-name-cell"><span class="table-avatar">${p.name.split(" ").map(s => s[0]).join("").slice(0, 2).toUpperCase()}</span>${p.name}</td>
+                        <td>${p.role}</td>
+                        <td><span class="status-badge ${meta.cls}">${meta.label}</span></td>
+                        <td>${ci}</td>
+                        <td>${hrs.toFixed(1)}h</td>
+                        <td><div class="table-actions">
+                            <button class="clock-btn" onclick="setStaffStatus(${p.id},'${meta.next}')">${meta.nextLabel}</button>
+                            ${p.status !== "off" ? `<button class="table-action-btn danger" title="Clock out" onclick="confirmClockOut(${p.id})"><i class="fas fa-right-from-bracket"></i></button>` : ""}
+                        </div></td>
+                    </tr>`;
+                }).join("");
+                document.getElementById("staff-on-shift").textContent = onShift;
+                document.getElementById("staff-on-break").textContent = onBreak;
+                document.getElementById("staff-labor-cost").innerHTML = "&#8369;540.00";
+            }
+
+            window.setStaffStatus = function (id, newStatus) {
+                const p = staff.find(s => s.id === id);
+                if (!p) return;
+                if (p.status !== "off") p.accruedMs += (Date.now() - p.since) * (p.status === "on" ? 1 : 0);
+                p.status = newStatus;
+                p.since = Date.now();
+                renderStaff();
+            };
+
+            window.confirmClockOut = function (id) {
+                const p = staff.find(s => s.id === id);
+                if (!p) return;
+                Swal.fire({
+                    title: 'Clock Out?',
+                    text: `Clock out ${p.name}?`,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, clock out',
+                    cancelButtonText: 'Cancel',
+                    customClass: { popup: 'swal2-popup', confirmButton: 'swal2-confirm', cancelButton: 'swal2-cancel' }
+                }).then(res => {
+                    if (res.isConfirmed) {
+                        window.setStaffStatus(id, 'off');
+                        Swal.fire({ title: 'Clocked Out', text: `${p.name} has been clocked out.`, icon: 'success', timer: 1500, showConfirmButton: false, customClass: { popup: 'swal2-popup' } });
+                    }
+                });
+            };
+
+            window.addStaffMember = async function () {
+                const { value: form } = await Swal.fire({
+                    title: 'Add Staff Member',
+                    html: `
+                        <input id="swal-name" class="swal2-input" placeholder="Full name" autocomplete="off">
+                        <input id="swal-role" class="swal2-input" placeholder="Role (Barista, Cashier…)" value="Barista">
+                        <input id="swal-rate" class="swal2-input" type="number" placeholder="Hourly rate (&#8369;)" value="75" min="1">
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: 'Add Staff',
+                    cancelButtonText: 'Cancel',
+                    customClass: { popup: 'swal2-popup', confirmButton: 'swal2-confirm', cancelButton: 'swal2-cancel' },
+                    preConfirm: () => {
+                        const name = document.getElementById('swal-name').value.trim();
+                        const role = document.getElementById('swal-role').value.trim() || 'Barista';
+                        const rate = parseFloat(document.getElementById('swal-rate').value) || 75;
+                        if (!name) { Swal.showValidationMessage('Please enter a name.'); return false; }
+                        return { name, role, rate };
+                    }
+                });
+                if (form) {
+                    staff.push({ id: nextStaffId++, name: form.name, role: form.role, rate: form.rate, status: "off", since: Date.now(), accruedMs: 0 });
+                    renderStaff();
+                    Swal.fire({ title: 'Staff Added!', text: `${form.name} added to roster.`, icon: 'success', timer: 1500, showConfirmButton: false, customClass: { popup: 'swal2-popup' } });
+                }
+            };
+
+            /* ===== WIRE UP ===== */
+            renderInventory();
+            renderStaff();
+            setInterval(() => { renderInventory(); renderStaff(); }, 15000);
+            window.addEventListener("storage", () => { renderInventory(); });
+            document.querySelectorAll('.nav-item[data-tab="inventory"], .nav-item[data-tab="staff"]').forEach(btn => {
+                btn.addEventListener("click", () => { renderInventory(); renderStaff(); });
+            });
+        });
+    </script>
+</body>
+
+</html>

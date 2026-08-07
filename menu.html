@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu — Cafe no Basko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/style.css">
+<link rel="icon" href="static/images/logo.jpg">
+</head>
+<body>
+
+<div id="header-placeholder"></div>
+
+<main>
+  <section class="section" style="padding-top:46px;">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">The Menu</span>
+          <h2>Coffee, pastry &amp; light bites</h2>
+        </div>
+      </div>
+
+      <div class="menu-toolbar">
+        <div class="chip-row" id="category-chips">
+          <!-- Rendered dynamically -->
+        </div>
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="search-input" placeholder="Search the menu">
+        </div>
+      </div>
+
+      <div class="product-grid" id="menu-products-grid">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="empty-state" id="menu-empty-state" style="display: none;">
+        <h2>No items match that search</h2>
+        <p>Try a different keyword or browse all categories.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="footer-placeholder"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="static/js/main.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    // Get query params
+    const params = new URLSearchParams(window.location.search);
+    let activeCategory = params.get("category") || "All";
+    let searchQuery = params.get("q") || "";
+
+    // Set search input value
+    const searchInput = document.getElementById("search-input");
+    searchInput.value = searchQuery;
+
+    // Categories list setup
+    const rawCategories = Array.from(new Set(window.MENU.map(item => item.category)));
+    rawCategories.sort();
+    const categories = ["All", ...rawCategories];
+
+    // Render category chips
+    const chipsContainer = document.getElementById("category-chips");
+    
+    function renderChips() {
+      chipsContainer.innerHTML = categories.map(cat => {
+        const isActive = cat.toLowerCase() === activeCategory.toLowerCase() ? "is-active" : "";
+        return `<button class="chip ${isActive}" data-category="${cat}">${cat}</button>`;
+      }).join("");
+
+      // Bind click handler to chips
+      document.querySelectorAll(".chip").forEach(button => {
+        button.addEventListener("click", () => {
+          activeCategory = button.getAttribute("data-category");
+          updateUrlAndRender();
+        });
+      });
+    }
+
+    // Filter and Render products
+    const grid = document.getElementById("menu-products-grid");
+    const emptyState = document.getElementById("menu-empty-state");
+
+    function renderProducts() {
+      const q = searchQuery.toLowerCase().trim();
+      
+      const filtered = window.MENU.filter(item => {
+        const matchesCategory = (activeCategory === "All" || item.category.toLowerCase() === activeCategory.toLowerCase());
+        const matchesSearch = (!q || item.name.toLowerCase().includes(q) || item.description.toLowerCase().includes(q));
+        return matchesCategory && matchesSearch;
+      });
+
+      if (filtered.length > 0) {
+        grid.style.display = "grid";
+        emptyState.style.display = "none";
+        
+        grid.innerHTML = filtered.map(item => {
+          const isFav = window.isFavorite(item.id);
+          const seasonalBadge = item.is_seasonal ? `<span class="product-badge">Seasonal</span>` : '';
+          return `
+            <article class="product-card">
+              ${seasonalBadge}
+              <button class="wishlist-btn ${isFav ? 'is-active' : ''}" data-id="${item.id}" aria-label="Add to favorites">&#9829;</button>
+              <a class="card-link" href="product.html?id=${item.id}" title="View ${item.name}">
+                <div class="product-thumb"><img src="${item.image}" alt="${item.name}"></div>
+                <div class="product-body">
+                  <span class="product-cat">${item.category}</span>
+                  <h3 class="product-name">${item.name}</h3>
+                  <p class="product-desc">${item.description}</p>
+                  <span class="product-price">&#8369;${item.price.toFixed(2)}</span>
+                </div>
+              </a>
+              <div class="menu-qty-control" style="display:flex; align-items:center; gap:8px; margin: 0 16px 16px 16px;">
+                <button type="button" class="btn-qty-minus" data-id="${item.id}" style="padding:2px 8px; border:1px solid var(--line); background:none; border-radius:4px; cursor:pointer; font-weight:bold; font-size:0.9rem; color:var(--text-primary);">-</button>
+                <span class="qty-val" id="qty-val-${item.id}" style="font-weight:600; font-size:0.9rem; min-width:16px; text-align:center;">1</span>
+                <button type="button" class="btn-qty-plus" data-id="${item.id}" style="padding:2px 8px; border:1px solid var(--line); background:none; border-radius:4px; cursor:pointer; font-weight:bold; font-size:0.9rem; color:var(--text-primary);">+</button>
+                <button type="button" class="btn btn-dark btn-small btn-add-direct" data-id="${item.id}" style="margin-left:auto; padding:6px 12px; font-size:0.75rem; border:none; border-radius:4px;">Add</button>
+                <button type="button" class="wishlist-btn-inline ${isFav ? 'is-active' : ''}" data-id="${item.id}" aria-label="Add to favorites" style="width:32px; height:32px; border-radius:50%; border:1px solid var(--line); background:var(--bg-card); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.9rem; color:${isFav ? '#e53935' : 'var(--text-muted)'}; flex-shrink:0; transition:all 0.2s;">&#9829;</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        // Bind +/- and Add direct clicks
+        grid.querySelectorAll(".btn-qty-minus").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const itemId = btn.getAttribute("data-id");
+            const valEl = document.getElementById(`qty-val-${itemId}`);
+            let qty = parseInt(valEl.textContent) || 1;
+            if (qty > 1) {
+              qty--;
+              valEl.textContent = qty;
+            }
+          });
+        });
+
+        grid.querySelectorAll(".btn-qty-plus").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const itemId = btn.getAttribute("data-id");
+            const valEl = document.getElementById(`qty-val-${itemId}`);
+            let qty = parseInt(valEl.textContent) || 1;
+            qty++;
+            valEl.textContent = qty;
+          });
+        });
+
+        grid.querySelectorAll(".btn-add-direct").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            const user = window.getCurrentUser();
+            if (!user) {
+              window.openAuthGate(e, "menu.html");
+              return;
+            }
+            const itemId = parseInt(btn.getAttribute("data-id"));
+            const valEl = document.getElementById(`qty-val-${itemId}`);
+            const qty = parseInt(valEl.textContent) || 1;
+            const item = window.MENU.find(m => m.id === itemId);
+            
+            const success = window.addToCart(itemId, qty, null, null);
+            if (success) {
+              window.flashMessage(`Added ${qty} × ${item.name} to your cart.`, "success");
+              valEl.textContent = 1; // reset quantity
+            }
+          });
+        });
+
+        // Bind inline heart buttons (bottom of card)
+        grid.querySelectorAll(".wishlist-btn-inline").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            const user = window.getCurrentUser();
+            if (!user) { window.openAuthGate(e, "menu.html"); return; }
+            const itemId = parseInt(btn.getAttribute("data-id"));
+            const isFav = window.toggleFavorite(itemId);
+            btn.style.color = isFav ? "#e53935" : "var(--text-muted)";
+            btn.classList.toggle("is-active", isFav);
+            // Also sync the top-right heart on the same card
+            const card = btn.closest(".product-card");
+            const topHeart = card?.querySelector(".wishlist-btn");
+            if (topHeart) topHeart.classList.toggle("is-active", isFav);
+            window.dispatchEvent(new Event("favorites-updated"));
+          });
+        });
+      } else {
+        grid.style.display = "none";
+        emptyState.style.display = "block";
+      }
+    }
+
+    function updateUrlAndRender() {
+      const newUrl = new URL(window.location);
+      if (activeCategory !== "All") {
+        newUrl.searchParams.set("category", activeCategory);
+      } else {
+        newUrl.searchParams.delete("category");
+      }
+      if (searchQuery) {
+        newUrl.searchParams.set("q", searchQuery);
+      } else {
+        newUrl.searchParams.delete("q");
+      }
+      window.history.replaceState({}, '', newUrl);
+
+      renderChips();
+      renderProducts();
+    }
+
+    // Bind search input typing
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    // Handle form submit/Enter on search to update url
+    searchInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        updateUrlAndRender();
+      }
+    });
+
+    // Listen for global wishlist events to re-render hearts
+    window.addEventListener('favorites-updated', () => {
+      renderProducts();
+    });
+
+    // Initial render
+    renderChips();
+    renderProducts();
+  });
+</script>
+</body>
+</html>

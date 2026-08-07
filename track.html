@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Order — Cafe no Basko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/style.css">
+<link rel="icon" href="static/images/logo.jpg">
+</head>
+<body>
+
+<div id="header-placeholder"></div>
+
+<main>
+  <section class="section">
+    <div class="wrap" style="max-width: 680px;">
+      <span class="eyebrow">Live Status</span>
+      <h2 style="margin-bottom: 8px;">Track Your Orders</h2>
+      <p style="color:var(--text-secondary); margin-bottom:32px; font-size:0.95rem;">Select an order below to see its current status.</p>
+
+      <div id="orders-track-list">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="footer-placeholder"></div>
+
+<script src="static/js/main.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const user = window.getCurrentUser();
+
+    // Guard: Must be logged in
+    if (!user) {
+      window.flashMessage("Please sign in to track your orders.", "error");
+      window.location.href = "login.html?next=track.html";
+      return;
+    }
+
+    const listContainer = document.getElementById("orders-track-list");
+
+    const orders = window.getOrders()
+      .filter(o => o.customer_email.toLowerCase() === user.email.toLowerCase())
+      .sort((a, b) => new Date(b.placed_at) - new Date(a.placed_at));
+
+    if (orders.length === 0) {
+      listContainer.innerHTML = `
+        <div class="empty-state" style="padding:48px; background:var(--bg-card); border-radius:var(--radius); border:1px solid var(--line); text-align:center;">
+          <p style="margin:0; font-size:1.05rem; color:var(--text-muted);">You haven't placed any orders yet.<br><a href="menu.html" style="color:var(--khaki-deep); font-weight:600;">Browse the menu</a> to get started!</p>
+        </div>
+      `;
+      return;
+    }
+
+    // Status color map
+    const statusColor = {
+      "Received":         "#8C7A4E",
+      "Preparing":        "#c9a96e",
+      "Ready for Pickup": "#4CAF50",
+      "Delivering":       "#2196F3",
+      "Delivered":        "#4CAF50",
+      "Completed":        "#4CAF50"
+    };
+
+    listContainer.innerHTML = orders.map(order => {
+      const date = new Date(order.placed_at);
+      const formattedDate = date.toLocaleDateString("en-US", {
+        month: "short", day: "2-digit", year: "numeric"
+      }) + " &middot; " + date.toLocaleTimeString("en-US", {
+        hour: "2-digit", minute: "2-digit"
+      });
+
+      const serviceIcon = order.delivery_option === "delivery" ? "🛵" : "🚶";
+      const color = statusColor[order.status] || "var(--khaki-deep)";
+
+      return `
+        <a href="track_order.html?order_id=${order.order_id}"
+           style="display:block; background:var(--white); border:1px solid var(--line); border-radius:var(--radius); padding:20px 24px; margin-bottom:14px; text-decoration:none; color:inherit; transition: transform 0.18s, box-shadow 0.18s;"
+           onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 24px rgba(0,0,0,0.08)'"
+           onmouseout="this.style.transform='';this.style.boxShadow=''">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <div style="font-weight:700; font-size:1rem; color:var(--text-primary);">
+                #${order.order_id} <span style="font-size:1rem; margin-left:4px;">${serviceIcon}</span>
+              </div>
+              <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">${formattedDate}</div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-weight:700; color:var(--text-primary); margin-bottom:4px;">&#8369;${order.total.toFixed(2)}</div>
+              <div style="font-size:0.8rem; font-weight:600; color:${color}; background:${color}18; padding:3px 10px; border-radius:20px; display:inline-block;">${order.status}</div>
+            </div>
+          </div>
+        </a>
+      `;
+    }).join("");
+  });
+</script>
+</body>
+</html>

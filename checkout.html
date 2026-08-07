@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — Cafe no Basko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/style.css">
+<link rel="icon" href="static/images/logo.jpg">
+</head>
+<body>
+
+<div id="header-placeholder"></div>
+
+<main>
+  <section class="section">
+    <div class="wrap">
+      <span class="eyebrow">Step 2 of 2</span>
+      <h2 style="margin-bottom:36px;">Checkout</h2>
+
+      <div style="display:grid; grid-template-columns: 2fr 1fr; gap:48px; align-items:flex-start;">
+        <form id="checkout-form">
+          <div class="field">
+            <label for="checkout-name">Full name</label>
+            <input type="text" id="checkout-name" required>
+          </div>
+          <div class="field">
+            <label for="checkout-email">Email</label>
+            <input type="email" id="checkout-email" required>
+          </div>
+          <div class="field">
+            <label for="checkout-phone">Phone number</label>
+            <input type="tel" id="checkout-phone" placeholder="e.g. 09123456789" maxlength="11" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
+          </div>
+
+          <!-- Delivery address block (structured, auto-filled from profile) -->
+          <div id="delivery-address-block" style="display:block;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+              <label style="margin:0;">Delivery Address</label>
+              <span id="address-prefill-hint" style="font-size:0.78rem; color:var(--khaki-deep); font-weight:600;"></span>
+            </div>
+            <div class="field">
+              <label for="checkout-street">Street / Building / Unit</label>
+              <input type="text" id="checkout-street" placeholder="e.g. 123 Espresso Lane, Apt 2B" required>
+            </div>
+            <div class="field">
+              <label for="checkout-barangay">Barangay</label>
+              <input type="text" id="checkout-barangay" placeholder="e.g. San Jose" required>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <div class="field">
+                <label for="checkout-city">City / Municipality</label>
+                <select id="checkout-city" required>
+                  <option value="">Select city…</option>
+                  <option value="Bacoor">Bacoor</option>
+                  <option value="Carmona">Carmona</option>
+                  <option value="Cavite City">Cavite City</option>
+                  <option value="Dasmariñas">Dasmariñas</option>
+                  <option value="General Mariano Alvarez">General Mariano Alvarez</option>
+                  <option value="General Trias">General Trias</option>
+                  <option value="Imus">Imus</option>
+                  <option value="Kawit">Kawit</option>
+                  <option value="Maragondon">Maragondon</option>
+                  <option value="Mendez">Mendez</option>
+                  <option value="Naic">Naic</option>
+                  <option value="Noveleta">Noveleta</option>
+                  <option value="Rosario">Rosario</option>
+                  <option value="Silang">Silang</option>
+                  <option value="Tagaytay">Tagaytay</option>
+                  <option value="Tanza">Tanza</option>
+                  <option value="Ternate">Ternate</option>
+                  <option value="Trece Martires">Trece Martires</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="checkout-postal">Postal Code</label>
+                <input type="text" id="checkout-postal" placeholder="e.g. 4114" maxlength="4" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="checkout-note">Order note (optional)</label>
+            <textarea id="checkout-note" rows="2" placeholder="Allergies, special requests, table number..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-dark btn-block" style="border:none; margin-top: 10px;">Order Now</button>
+        </form>
+
+        <div class="summary-card">
+          <h4>Order Summary</h4>
+          <div id="checkout-summary-items">
+            <!-- Loaded dynamically -->
+          </div>
+          
+          <div style="border-top: 1px solid var(--line); padding-top:10px; margin-top:14px;">
+            <div class="summary-row"><span>Subtotal</span><span id="summary-subtotal">&#8369;0.00</span></div>
+            <div class="summary-row discount" id="summary-coupon-row" style="display:none;"><span>Coupon Discount</span><span id="summary-coupon">-&#8369;0.00</span></div>
+            <div class="summary-row" id="summary-delivery-row" style="display:none;"><span>Delivery Fee</span><span id="summary-delivery">&#8369;50.00</span></div>
+          </div>
+          
+          <div class="summary-row total"><span>Total</span><span id="checkout-total">&#8369;0.00</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="footer-placeholder"></div>
+
+<script src="static/js/main.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const user = window.getCurrentUser();
+    const cart = window.getCart();
+    const couponCode = sessionStorage.getItem("cafe_coupon") || "";
+
+    // Guard 1: Must be logged in
+    if (!user) {
+      window.flashMessage("Please sign in or create an account to check out.", "error");
+      window.location.href = "login.html?next=checkout.html";
+      return;
+    }
+
+    // Guard 2: Cart must not be empty
+    if (cart.length === 0) {
+      window.flashMessage("Your cart is empty. Add something delicious first!", "error");
+      window.location.href = "menu.html";
+      return;
+    }
+
+    // ── Pre-fill contact details from user profile ──
+    document.getElementById("checkout-name").value = user.name || "";
+    document.getElementById("checkout-email").value = user.email || "";
+    document.getElementById("checkout-phone").value = user.phone || "";
+
+    // ── Pre-fill delivery address from saved profile ──
+    const hasProfileAddress = user.street || user.barangay || user.city;
+    if (hasProfileAddress) {
+      document.getElementById("checkout-street").value   = user.street      || "";
+      document.getElementById("checkout-barangay").value = user.barangay    || "";
+      document.getElementById("checkout-postal").value   = user.postal_code || "";
+      document.getElementById("address-prefill-hint").textContent = "✔ Filled from your profile";
+      // Set city dropdown
+      const citySelect = document.getElementById("checkout-city");
+      if (user.city) {
+        const opt = Array.from(citySelect.options).find(o => o.value === user.city);
+        if (opt) opt.selected = true;
+      }
+    }
+
+    // Math values
+    const subtotal = window.getCartTotal();
+    
+    // Validate coupon
+    let couponDiscount = 0;
+    if (couponCode) {
+      const couponVal = window.validateCoupon(couponCode, subtotal);
+      if (couponVal.success) {
+        couponDiscount = couponVal.discount;
+      }
+    }
+
+    let deliveryOption = "delivery";
+
+    // Elements
+    const subtotalEl    = document.getElementById("summary-subtotal");
+    const couponRow     = document.getElementById("summary-coupon-row");
+    const couponEl      = document.getElementById("summary-coupon");
+    const deliveryRow   = document.getElementById("summary-delivery-row");
+    const deliveryEl    = document.getElementById("summary-delivery");
+    const totalEl       = document.getElementById("checkout-total");
+
+    // Populate line items
+    const itemsContainer = document.getElementById("checkout-summary-items");
+    itemsContainer.innerHTML = cart.map(line => `
+      <div class="summary-row" style="font-size:0.85rem; color:var(--text-secondary);">
+        <span>${line.qty} &times; ${line.name}</span>
+        <span>&#8369;${line.line_total.toFixed(2)}</span>
+      </div>
+    `).join("");
+
+    // Calculate and render totals
+    function calculateTotals() {
+      subtotalEl.innerHTML = `&#8369;${subtotal.toFixed(2)}`;
+
+      if (couponDiscount > 0) {
+        couponRow.style.display = "flex";
+        couponEl.innerHTML = `-&#8369;${couponDiscount.toFixed(2)}`;
+      } else {
+        couponRow.style.display = "none";
+      }
+
+      const deliveryFee = (deliveryOption === "delivery") ? 50.00 : 0.00;
+      if (deliveryOption === "delivery") {
+        deliveryRow.style.display = "flex";
+        deliveryEl.innerHTML = `&#8369;50.00`;
+      } else {
+        deliveryRow.style.display = "none";
+      }
+
+      const grandTotal = Math.max(0, subtotal - couponDiscount + deliveryFee);
+      totalEl.innerHTML = `&#8369;${grandTotal.toFixed(2)}`;
+    }
+
+    calculateTotals();
+
+    calculateTotals();
+
+    // Handle Form Submit
+    const form = document.getElementById("checkout-form");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      
+      const name     = document.getElementById("checkout-name").value.trim();
+      const email    = document.getElementById("checkout-email").value.trim();
+      const note     = document.getElementById("checkout-note").value.trim();
+      const street   = document.getElementById("checkout-street").value.trim();
+      const barangay = document.getElementById("checkout-barangay").value.trim();
+      const city     = document.getElementById("checkout-city").value.trim();
+      const postal   = document.getElementById("checkout-postal").value.trim();
+      const pickupTime = "";
+
+      // Build a readable full address for display
+      const fullAddress = [street, barangay, city, postal].filter(Boolean).join(", ");
+
+      const deliveryFee = 50.00;
+      const grandTotal  = Math.max(0, subtotal - couponDiscount + deliveryFee);
+      const serviceLabel = "🛵 Local Delivery";
+
+      Swal.fire({
+        title: 'Confirm Your Order',
+        html: `
+          <div style="text-align:left; font-size:0.95rem; line-height:1.7;">
+            <p><strong>Name:</strong> ${name}</p>
+            <p><strong>Service:</strong> ${serviceLabel}</p>
+            <p><strong>Address:</strong> ${fullAddress || '—'}</p>
+            <p style="margin-top:10px; font-size:1.1rem;"><strong>Total: <span style="color:#c9a96e;">&#8369;${grandTotal.toFixed(2)}</span></strong></p>
+          </div>
+        `,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#c9a96e',
+        cancelButtonColor: '#aaa',
+        confirmButtonText: 'Yes, place order!',
+        cancelButtonText: 'Review cart'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          const orderId = window.placeOrder(
+            name,
+            email,
+            note,
+            street,
+            barangay,
+            city,
+            couponCode,
+            deliveryOption,
+            pickupTime,
+            postal
+          );
+
+          if (orderId) {
+            sessionStorage.removeItem("cafe_coupon");
+            Swal.fire({
+              icon: 'success',
+              title: 'Order Placed! ☕',
+              text: 'Your order has been placed successfully. Redirecting to your receipt...',
+              confirmButtonColor: '#c9a96e',
+              timer: 2000,
+              timerProgressBar: true,
+              showConfirmButton: false
+            }).then(() => {
+              window.location.href = `receipt.html?order_id=${orderId}`;
+            });
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Order Failed',
+              text: 'Something went wrong. Please try again.',
+              confirmButtonColor: '#c9a96e'
+            });
+          }
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Details — Cafe no Basko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="icon" href="static/images/logo.jpg">
+</head>
+<body>
+
+<div id="header-placeholder"></div>
+
+<main>
+  <section class="section">
+    <div class="wrap">
+      <a href="menu.html" class="btn btn-line btn-small" style="margin-bottom:32px;">&larr; Back to Menu</a>
+
+      <div class="product-detail" id="product-detail-container">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div id="product-reviews-container">
+        <!-- Reviews block rendered dynamically -->
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="footer-placeholder"></div>
+
+<script src="static/js/main.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const params = new URLSearchParams(window.location.search);
+    const id = parseInt(params.get("id"));
+    const item = window.MENU.find(m => m.id === id);
+
+    if (!item) {
+      window.flashMessage("That item doesn't exist on our menu.", "error");
+      window.location.href = "menu.html";
+      return;
+    }
+
+    document.title = `${item.name} — Cafe no Basko`;
+
+    // Render Product Details
+    function renderProductDetails() {
+      const container = document.getElementById("product-detail-container");
+      const isFav = window.isFavorite(item.id);
+
+      // Build Sizes Markup
+      let sizesHtml = "";
+      if (item.sizes) {
+        sizesHtml = `
+          <div class="form-block">
+            <label class="field-label">Size</label>
+            <div class="option-row">
+              ${Object.entries(item.sizes).map(([size, addon], idx) => `
+                <label class="option-pill">
+                  <input type="radio" name="size" value="${size}" ${idx === 0 ? "checked" : ""}>
+                  <span>${size}${addon > 0 ? ` (+&#8369;${addon.toFixed(2)})` : ""}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      // Build Sugar Markup
+      let sugarHtml = "";
+      if (item.customizable_sugar) {
+        sugarHtml = `
+          <div class="form-block">
+            <label class="field-label">Sugar Level</label>
+            <div class="option-row">
+              ${window.SUGAR_LEVELS.map((level, idx) => `
+                <label class="option-pill">
+                  <input type="radio" name="sugar" value="${level}" ${idx === 2 ? "checked" : ""}>
+                  <span>${level}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="product-detail-img" style="position:relative; overflow:visible;">
+          <div class="steam-container" style="top: -20px;">
+            <div class="steam-line"></div>
+            <div class="steam-line"></div>
+            <div class="steam-line"></div>
+          </div>
+          <img src="${item.image}" alt="${item.name}">
+        </div>
+
+        <div>
+          <span class="eyebrow">${item.category} ${item.is_seasonal ? ' &middot; Seasonal' : ''}</span>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:8px;">
+            <h1 style="margin:0;">${item.name}</h1>
+            <button class="wishlist-btn ${isFav ? 'is-active' : ''}" data-id="${item.id}" aria-label="Add to favorites" style="position:relative; top:auto; right:auto; display:inline-flex; width:44px; height:44px; font-size:1.4rem;">♥</button>
+          </div>
+          <div class="price-tag">&#8369;${item.price.toFixed(2)}</div>
+          <p style="color:var(--text-secondary);">${item.description}</p>
+
+          <form id="add-to-cart-form">
+            ${sizesHtml}
+            ${sugarHtml}
+
+            <div class="form-block">
+              <label class="field-label">Quantity</label>
+              <div class="qty-row">
+                <input type="number" name="qty" id="product-qty" value="1" min="1">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-dark btn-block">Add to Cart</button>
+          </form>
+        </div>
+      `;
+
+      // Re-bind Form submit interception
+      const form = document.getElementById("add-to-cart-form");
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const user = window.getCurrentUser();
+        if (!user) {
+          const nextPath = `product.html?id=${item.id}`;
+          window.openAuthGate(e, nextPath);
+          return;
+        }
+
+        const sizeVal = item.sizes ? form.querySelector('input[name="size"]:checked').value : null;
+        const sugarVal = item.customizable_sugar ? form.querySelector('input[name="sugar"]:checked').value : null;
+        const qtyVal = parseInt(document.getElementById("product-qty").value) || 1;
+
+        const success = window.addToCart(item.id, qtyVal, sizeVal, sugarVal);
+        if (success) {
+          window.flashMessage(`Added ${item.name} to your cart.`, "success");
+          window.location.href = "menu.html";
+        } else {
+          window.flashMessage("Failed to add item to cart.", "error");
+        }
+      });
+    }
+
+    // Render Product Reviews Section
+    function renderReviews() {
+      const reviewsContainer = document.getElementById("product-reviews-container");
+      const reviews = window.getReviews(item.id);
+      const avgRating = window.getAverageRating(item.id);
+      const user = window.getCurrentUser();
+
+      // Stars helper
+      let starsHtml = "";
+      for (let i = 1; i <= 5; i++) {
+        if (i <= Math.round(avgRating)) {
+          starsHtml += "★";
+        } else {
+          starsHtml += `<span class="star-empty">★</span>`;
+        }
+      }
+
+      const reviewsListHtml = reviews.length === 0 
+        ? `<p style="color:var(--text-muted); font-style:italic;">No reviews yet. Be the first to share your thoughts!</p>`
+        : reviews.map(r => {
+            let rStars = "";
+            for (let i = 1; i <= 5; i++) {
+              rStars += (i <= r.stars) ? "★" : "☆";
+            }
+            return `
+              <div class="review-card">
+                <div class="review-header">
+                  <div>
+                    <span class="review-author">${r.author}</span>
+                    <span class="review-date" style="margin-left: 8px;">${r.date}</span>
+                  </div>
+                  <span class="review-stars">${rStars}</span>
+                </div>
+                <p class="review-text">${r.text}</p>
+              </div>
+            `;
+          }).join("");
+
+      const reviewFormHtml = user
+        ? `
+          <div class="review-form-card">
+            <h4 style="margin-top:0; margin-bottom:12px;">Write a Review</h4>
+            <form id="add-review-form">
+              <div class="field" style="margin-bottom: 12px;">
+                <label>Rating</label>
+                <div class="star-selector">
+                  <input type="radio" id="star5" name="stars" value="5"><label for="star5">★</label>
+                  <input type="radio" id="star4" name="stars" value="4"><label for="star4">★</label>
+                  <input type="radio" id="star3" name="stars" value="3"><label for="star3">★</label>
+                  <input type="radio" id="star2" name="stars" value="2"><label for="star2">★</label>
+                  <input type="radio" id="star1" name="stars" value="1" required><label for="star1">★</label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="review-text-input">Your Comment</label>
+                <textarea id="review-text-input" rows="3" placeholder="Share your experience with this drink..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-line btn-small">Submit Review</button>
+            </form>
+          </div>
+        `
+        : `
+          <div class="review-form-card" style="text-align:center; padding: 20px;">
+            <p style="margin:0; color:var(--text-muted);">Please <a href="login.html?next=product.html?id=${item.id}" style="color:var(--khaki-deep); font-weight:600;">Sign In</a> to write a review.</p>
+          </div>
+        `;
+
+      reviewsContainer.innerHTML = `
+        <div class="reviews-section">
+          <h3>Customer Reviews &amp; Ratings</h3>
+          
+          <div style="display:flex; align-items:center; gap:20px; margin-bottom:32px; background:var(--bg-card); padding:20px; border-radius:var(--radius); border:1px solid var(--line);">
+            <div style="font-size:3rem; font-weight:700; font-family:var(--font-display); line-height:1; color:var(--espresso);">${avgRating.toFixed(1)}</div>
+            <div>
+              <div class="stars-display" style="font-size:1.2rem;">${starsHtml}</div>
+              <div style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Based on ${reviews.length} reviews</div>
+            </div>
+          </div>
+          
+          <div id="reviews-list">
+            ${reviewsListHtml}
+          </div>
+
+          ${reviewFormHtml}
+        </div>
+      `;
+
+      // Bind Review Form Submit
+      if (user) {
+        const reviewForm = document.getElementById("add-review-form");
+        reviewForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const selectedStarEl = reviewForm.querySelector('input[name="stars"]:checked');
+          if (!selectedStarEl) {
+            Swal.fire({
+              icon: 'warning',
+              title: 'Pick a Star Rating',
+              text: 'Please select a star rating before submitting your review.',
+              confirmButtonColor: '#c9a96e'
+            });
+            return;
+          }
+          const starVal = selectedStarEl.value;
+          const commentVal = document.getElementById("review-text-input").value.trim();
+          if (!commentVal) {
+            Swal.fire({
+              icon: 'warning',
+              title: 'Review is empty',
+              text: 'Please write something before submitting.',
+              confirmButtonColor: '#c9a96e'
+            });
+            return;
+          }
+
+          Swal.fire({
+            title: 'Submit Review?',
+            text: `Post your ${starVal}-star review for ${item.name}?`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#c9a96e',
+            cancelButtonColor: '#aaa',
+            confirmButtonText: 'Yes, post it!',
+            cancelButtonText: 'Cancel'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              const author = user.name;
+              const success = window.addReview(item.id, author, starVal, commentVal);
+              if (success) {
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Review Posted! ★',
+                  text: 'Thank you for your feedback!',
+                  confirmButtonColor: '#c9a96e',
+                  timer: 2000,
+                  timerProgressBar: true,
+                  showConfirmButton: false
+                }).then(() => renderReviews());
+              }
+            }
+          });
+        });
+      }
+    }
+
+    // Render initially
+    renderProductDetails();
+    renderReviews();
+
+    // Listen for global wishlist updates to keep heart in sync
+    window.addEventListener('favorites-updated', () => {
+      renderProductDetails();
+    });
+  });
+</script>
+</body>
+</html>

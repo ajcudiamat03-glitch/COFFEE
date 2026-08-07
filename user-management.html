@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management — Brew & Barkada HR Workspace</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            /* Warm Light Theme Palette */
+            --bg-main: #F7F4EF;
+            --bg-card: #FFFFFF;
+            --bg-card-subtle: #FAF8F5;
+            --sidebar-bg: linear-gradient(180deg, #1c1412 0%, #0d0807 100%);
+            --sidebar-nav-active: #c9a96e;
+            --accent: #a88b4a;
+            --accent-light: #f4ebe0;
+            --accent-border: #e8d5b7;
+            --border-light: #E5DFD5;
+            --text-primary: #1F1E1D;
+            --text-muted: #7A7369;
+            --text-dim: #A39B90;
+
+            /* Role Badges */
+            --role-admin-bg: #EDE7F6;
+            --role-admin-text: #512DA8;
+            --role-hr-bg: #E8F5E9;
+            --role-hr-text: #1B5E20;
+            --role-manager-bg: #E3F2FD;
+            --role-manager-text: #0D47A1;
+            --role-employee-bg: #FFF3E0;
+            --role-employee-text: #E65100;
+
+            /* Status Badges */
+            --status-active-bg: #E8F5E9;
+            --status-active-text: #2E7D32;
+            --status-restricted-bg: #FFEBEE;
+            --status-restricted-text: #C62828;
+
+            --sidebar-width: 270px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ===== SIDEBAR (Dark Brown/Black Gradient) ===== */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--sidebar-bg);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            z-index: 200;
+            color: #ffffff;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #c9a96e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-sub {
+            font-size: 0.72rem;
+            color: #a39b90;
+            margin-top: 4px;
+            margin-left: 28px;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 12px;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            padding: 8px 12px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #7a7369;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            color: #a39b90;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: 'Inter', sans-serif;
+            border-radius: 8px;
+            margin-bottom: 2px;
+        }
+
+        .nav-item:hover {
+            background: rgba(201, 169, 110, 0.12);
+            color: #ffffff;
+        }
+
+        .nav-item.active {
+            background: #c9a96e;
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .nav-item.active i {
+            color: #000000;
+        }
+
+        .nav-item i {
+            width: 18px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* SIDEBAR SWITCHER & FOOTER */
+        .workspace-switchers {
+            padding: 12px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .switcher-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #a39b90;
+            font-size: 0.78rem;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .switcher-btn:hover {
+            background: rgba(201, 169, 110, 0.15);
+            color: #ffffff;
+        }
+
+        .sidebar-footer {
+            padding: 16px 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .team-workspace-label {
+            font-size: 0.7rem;
+            color: #7a7369;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+        }
+
+        /* ===== MAIN WRAPPER ===== */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        /* ===== TOPBAR ===== */
+        .topbar {
+            background: var(--bg-main);
+            padding: 24px 32px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar-title h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .topbar-subtitle {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .btn-dark-filled {
+            background: #1c1412;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-dark-filled:hover {
+            background: #a88b4a;
+            color: #000000;
+        }
+
+        /* ===== CONTENT AREA ===== */
+        .content-area {
+            padding: 8px 32px 32px;
+            flex: 1;
+        }
+
+        /* ===== CARD TABLE ===== */
+        .card-table {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+            overflow: hidden;
+            margin-bottom: 32px;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.83rem;
+            text-align: left;
+        }
+
+        th {
+            background: #FAF8F5;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-light);
+            white-space: nowrap;
+            vertical-align: middle;
+            height: 48px;
+        }
+
+        th:nth-child(1) {
+            width: 30%;
+        }
+
+        /* USER */
+        th:nth-child(2) {
+            width: 24%;
+        }
+
+        /* LOGIN IDENTITY */
+        th:nth-child(3) {
+            width: 16%;
+        }
+
+        /* ROLE */
+        th:nth-child(4) {
+            width: 14%;
+        }
+
+        /* STATUS */
+        th:nth-child(5) {
+            width: 160px;
+            text-align: right;
+        }
+
+        /* ACTIONS */
+
+        td {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+            color: var(--text-primary);
+        }
+
+        tbody tr {
+            transition: background 0.15s;
+            height: 76px;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #FAF8F5;
+        }
+
+        tbody tr:hover {
+            background: #F4EBE0;
+        }
+
+        /* USER COLUMN CELLS */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid var(--accent-border);
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+            line-height: 1.2;
+        }
+
+        .user-id-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            line-height: 1.2;
+        }
+
+        .login-identity-text {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* ROLE PILLS */
+        .role-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 28px;
+            padding: 0 12px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .role-admin {
+            background: var(--role-admin-bg);
+            color: var(--role-admin-text);
+        }
+
+        .role-hr {
+            background: var(--role-hr-bg);
+            color: var(--role-hr-text);
+        }
+
+        .role-manager {
+            background: var(--role-manager-bg);
+            color: var(--role-manager-text);
+        }
+
+        .role-employee {
+            background: var(--role-employee-bg);
+            color: var(--role-employee-text);
+        }
+
+        /* STATUS PILLS */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 28px;
+            padding: 0 12px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .status-active {
+            background: var(--status-active-bg);
+            color: var(--status-active-text);
+        }
+
+        .status-restricted {
+            background: var(--status-restricted-bg);
+            color: var(--status-restricted-text);
+        }
+
+        /* ACTIONS COLUMN */
+        .tbl-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .btn-icon-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--border-light);
+            background: #FFFFFF;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+        }
+
+        .btn-icon-circle:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-icon-circle.danger:hover {
+            border-color: #E53935;
+            color: #E53935;
+            background: #FFEBEE;
+        }
+
+        /* MODAL STYLES */
+        .swal2-popup {
+            border-radius: 16px !important;
+            font-family: 'Inter', sans-serif !important;
+        }
+
+        .swal2-input,
+        .swal2-select {
+            margin: 8px 0 16px !important;
+            border-radius: 8px !important;
+            font-size: 0.85rem !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR (Workspace Section) -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-mug-hot"></i> Café no Basco
+                </div>
+                <div class="sidebar-sub">Brew & Barkada HR Workspace</div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">WORKSPACE</div>
+                    <a class="nav-item" href="hr-management.html">
+                        <i class="fas fa-chart-pie"></i> Dashboard
+                    </a>
+                    <a class="nav-item active" href="user-management.html">
+                        <i class="fas fa-users-cog"></i> User Management
+                    </a>
+                    <a class="nav-item" href="#">
+                        <i class="fas fa-chart-line"></i> Reports
+                    </a>
+                    <a class="nav-item" href="#">
+                        <i class="fas fa-sliders-h"></i> System Settings
+                    </a>
+                    <a class="nav-item" href="#">
+                        <i class="fas fa-shield-alt"></i> Audit & Security
+                    </a>
+                    <a class="nav-item" href="#">
+                        <i class="fas fa-box-archive"></i> Archive
+                    </a>
+                </div>
+            </nav>
+
+            <div class="workspace-switchers">
+                <a href="admin.html" class="switcher-btn">
+                    <i class="fas fa-briefcase"></i> Business Suite
+                </a>
+                <a href="index.html" class="switcher-btn">
+                    <i class="fas fa-store"></i> Cafe Operations
+                </a>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="team-workspace-label"><i class="fas fa-users"></i> Team workspace</div>
+                <a href="#" onclick="logout(); return false;" class="exit-btn" title="Log Out"><i
+                        class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </aside>
+
+        <!-- MAIN WRAPPER -->
+        <main class="main-wrapper">
+            <!-- TOPBAR -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <div class="topbar-title">
+                        <h1>User Management</h1>
+                    </div>
+                    <div class="topbar-subtitle">Manage system access for administrators, HR officers, and employees.
+                    </div>
+                </div>
+
+                <div>
+                    <button class="btn-dark-filled" onclick="openAddUserModal()">
+                        <i class="fas fa-plus"></i> + Add system user
+                    </button>
+                </div>
+            </header>
+
+            <!-- CONTENT AREA -->
+            <div class="content-area">
+                <div class="card-table">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>USER</th>
+                                    <th>LOGIN IDENTITY</th>
+                                    <th>ROLE</th>
+                                    <th>STATUS</th>
+                                    <th style="text-align:right;">ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-tbody">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="static/js/main.js"></script>
+    <script>
+        // --- LIVE BACKEND / DATA ENGINE ---
+        const DEFAULT_USERS_LIST = [
+            {
+                id: "BB-2026-001",
+                name: "Admin User",
+                loginIdentity: "admin@cafe.com",
+                role: "Admin",
+                status: "Active",
+                label: "System Administrator"
+            },
+            {
+                id: "BB-2026-002",
+                name: "HR Manager",
+                loginIdentity: "hr@cafe.com",
+                role: "HR Officer",
+                status: "Active",
+                label: "HR Workspace Lead"
+            },
+            {
+                id: "BB-2026-003",
+                name: "Maria Santos",
+                loginIdentity: "maria.santos@cafe.com",
+                role: "Manager",
+                status: "Active",
+                label: "Shift Supervisor"
+            },
+            {
+                id: "BB-2026-004",
+                name: "Jane Cashier",
+                loginIdentity: "cashier@cafe.com",
+                role: "Employee",
+                status: "Active",
+                label: "Front Register"
+            },
+            {
+                id: "BB-2026-005",
+                name: "Jake Reyes",
+                loginIdentity: "jake.reyes@cafe.com",
+                role: "Employee",
+                status: "Restricted",
+                label: "Kitchen Staff"
+            }
+        ];
+
+        function getSystemUsers() {
+            const stored = localStorage.getItem("basco_system_users");
+            return stored ? JSON.parse(stored) : DEFAULT_USERS_LIST;
+        }
+
+        function saveSystemUsers(users) {
+            localStorage.setItem("basco_system_users", JSON.stringify(users));
+        }
+
+        // --- RENDER USERS TABLE ---
+        function renderUsersTable() {
+            const users = getSystemUsers();
+            const tbody = document.getElementById("users-tbody");
+            if (!tbody) return;
+
+            tbody.innerHTML = users.map(u => {
+                const initials = u.name.split(" ").map(n => n[0]).join("").slice(0, 2);
+
+                let roleClass = "role-employee";
+                if (u.role === "Admin") roleClass = "role-admin";
+                if (u.role === "HR Officer" || u.role === "HR") roleClass = "role-hr";
+                if (u.role === "Manager") roleClass = "role-manager";
+
+                let statusClass = u.status === "Active" ? "status-active" : "status-restricted";
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="user-info">
+                                <div class="user-avatar-circle">${initials}</div>
+                                <div>
+                                    <div class="user-name">${u.name}</div>
+                                    <div class="user-id-sub">${u.id} &bull; ${u.label}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="login-identity-text">${u.loginIdentity}</div>
+                        </td>
+                        <td>
+                            <span class="role-pill ${roleClass}">${u.role}</span>
+                        </td>
+                        <td>
+                            <span class="status-pill ${statusClass}">${u.status}</span>
+                        </td>
+                        <td>
+                            <div class="tbl-actions">
+                                <button class="btn-icon-circle" title="Edit User" onclick="editUser('${u.id}')"><i class="fas fa-pencil-alt"></i></button>
+                                <button class="btn-icon-circle" title="Reset Password" onclick="resetUserPassword('${u.id}')"><i class="fas fa-key"></i></button>
+                                <button class="btn-icon-circle" title="Toggle Lock Status" onclick="toggleUserLock('${u.id}')"><i class="${u.status === 'Active' ? 'fas fa-lock' : 'fas fa-lock-open'}"></i></button>
+                                <button class="btn-icon-circle danger" title="Archive / Delete" onclick="archiveUser('${u.id}')"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // --- BACKEND ACTION HANDLERS ---
+        function openAddUserModal() {
+            Swal.fire({
+                title: '+ Add System User',
+                html: `
+                    <div style="text-align:left;">
+                        <label style="font-size:0.8rem; font-weight:600;">Full Name</label>
+                        <input id="swal-name" class="swal2-input" placeholder="e.g. Carlos Mendoza">
+                        <label style="font-size:0.8rem; font-weight:600;">Login Identity / Email</label>
+                        <input id="swal-email" type="email" class="swal2-input" placeholder="e.g. carlos@cafe.com">
+                        <label style="font-size:0.8rem; font-weight:600;">System Role</label>
+                        <select id="swal-role" class="swal2-select" style="width:100%;">
+                            <option value="Admin">Admin</option>
+                            <option value="HR Officer" selected>HR Officer</option>
+                            <option value="Manager">Manager</option>
+                            <option value="Employee">Employee</option>
+                        </select>
+                        <label style="font-size:0.8rem; font-weight:600; margin-top:8px;">Initial Password</label>
+                        <input id="swal-password" type="password" class="swal2-input" value="password123">
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Create User',
+                confirmButtonColor: '#1c1412',
+                preConfirm: () => {
+                    const name = document.getElementById('swal-name').value.trim();
+                    const email = document.getElementById('swal-email').value.trim();
+                    const role = document.getElementById('swal-role').value;
+                    const password = document.getElementById('swal-password').value;
+
+                    if (!name || !email) {
+                        Swal.showValidationMessage('Please fill out all required fields.');
+                        return false;
+                    }
+                    return { name, email, role, password };
+                }
+            }).then(res => {
+                if (res.isConfirmed) {
+                    const users = getSystemUsers();
+                    const newId = `BB-2026-00${users.length + 1}`;
+                    users.push({
+                        id: newId,
+                        name: res.value.name,
+                        loginIdentity: res.value.email,
+                        role: res.value.role,
+                        status: "Active",
+                        label: `${res.value.role} Account`
+                    });
+                    saveSystemUsers(users);
+                    renderUsersTable();
+
+                    // Optional integration hook for PHP backend app.php
+                    fetch('http://localhost/Brew%20&%20Barkada%20Web%20System/Brew%20&%20Barkada%20HRMS/dashboard/app.php?action=add_user', {
+                        method: 'POST',
+                        body: JSON.stringify(res.value)
+                    }).catch(() => { });
+
+                    Swal.fire('User Created!', `${res.value.name} has been granted system access.`, 'success');
+                }
+            });
+        }
+
+        function editUser(id) {
+            const users = getSystemUsers();
+            const u = users.find(x => x.id === id);
+            if (!u) return;
+
+            Swal.fire({
+                title: `Edit User: ${u.name}`,
+                html: `
+                    <div style="text-align:left;">
+                        <label style="font-size:0.8rem; font-weight:600;">Full Name</label>
+                        <input id="swal-edit-name" class="swal2-input" value="${u.name}">
+                        <label style="font-size:0.8rem; font-weight:600;">Login Identity</label>
+                        <input id="swal-edit-email" class="swal2-input" value="${u.loginIdentity}">
+                        <label style="font-size:0.8rem; font-weight:600;">Role</label>
+                        <select id="swal-edit-role" class="swal2-select" style="width:100%;">
+                            <option value="Admin" ${u.role === 'Admin' ? 'selected' : ''}>Admin</option>
+                            <option value="HR Officer" ${u.role === 'HR Officer' ? 'selected' : ''}>HR Officer</option>
+                            <option value="Manager" ${u.role === 'Manager' ? 'selected' : ''}>Manager</option>
+                            <option value="Employee" ${u.role === 'Employee' ? 'selected' : ''}>Employee</option>
+                        </select>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Save Changes'
+            }).then(res => {
+                if (res.isConfirmed) {
+                    u.name = document.getElementById('swal-edit-name').value.trim();
+                    u.loginIdentity = document.getElementById('swal-edit-email').value.trim();
+                    u.role = document.getElementById('swal-edit-role').value;
+                    saveSystemUsers(users);
+                    renderUsersTable();
+                    Swal.fire('Updated!', 'User record saved successfully.', 'success');
+                }
+            });
+        }
+
+        function resetUserPassword(id) {
+            const users = getSystemUsers();
+            const u = users.find(x => x.id === id);
+            if (!u) return;
+
+            const tempPass = Math.random().toString(36).slice(-8);
+
+            Swal.fire({
+                title: 'Reset Password',
+                html: `
+                    <p style="font-size:0.85rem; color:var(--text-muted);">Generated Temporary Password for <strong>${u.name}</strong>:</p>
+                    <input class="swal2-input" value="${tempPass}" readonly onclick="this.select();">
+                    <p style="font-size:0.75rem; color:var(--text-dim);">Password reset link will also be sent to ${u.loginIdentity}.</p>
+                `,
+                confirmButtonText: 'Copy Password'
+            }).then(() => {
+                navigator.clipboard.writeText(tempPass);
+                Swal.fire('Copied!', 'Temporary password copied to clipboard.', 'success');
+            });
+        }
+
+        function toggleUserLock(id) {
+            const users = getSystemUsers();
+            const u = users.find(x => x.id === id);
+            if (!u) return;
+
+            u.status = (u.status === "Active") ? "Restricted" : "Active";
+            saveSystemUsers(users);
+            renderUsersTable();
+
+            const msg = u.status === "Active" ? `${u.name}'s access is now Active.` : `${u.name}'s account is now Restricted.`;
+            Swal.fire('Status Updated', msg, 'info');
+        }
+
+        function archiveUser(id) {
+            let users = getSystemUsers();
+            const u = users.find(x => x.id === id);
+            if (!u) return;
+
+            Swal.fire({
+                title: 'Archive User Record?',
+                text: `Move ${u.name} (${u.id}) to Archive? This will revoke login permissions.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#C62828',
+                confirmButtonText: 'Yes, Archive'
+            }).then(res => {
+                if (res.isConfirmed) {
+                    users = users.filter(x => x.id !== id);
+                    saveSystemUsers(users);
+                    renderUsersTable();
+                    Swal.fire('Archived', `${u.name} moved to Archive section.`, 'success');
+                }
+            });
+        }
+
+        // --- INIT ---
+        document.addEventListener("DOMContentLoaded", () => {
+            renderUsersTable();
+        });
+    </script>
+</body>
+
+</html>

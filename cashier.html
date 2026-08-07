@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafe no Basco - Cashier POS & Orders</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #8B5E3C;
+            --primary-light: #A67C52;
+            --primary-dark: #6B4A2E;
+            --bg: #FAF7F2;
+            --bg-card: #FFFFFF;
+            --bg-warm: #F5F0E8;
+            --accent: #C94F3D;
+            --accent-light: #E06B5A;
+            --accent-bg: rgba(201, 79, 61, 0.08);
+            --text: #333333;
+            --text-muted: #888888;
+            --text-light: #AAAAAA;
+            --border: #E8E2D8;
+            --border-light: #F0EBE3;
+            --success: #4CAF50;
+            --success-bg: rgba(76, 175, 80, 0.1);
+            --warning: #FF9800;
+            --warning-bg: rgba(255, 152, 0, 0.1);
+            --info: #2196F3;
+            --info-bg: rgba(33, 150, 243, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===== TOP BAR ===== */
+        .topbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 64px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(139, 94, 60, 0.06);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+        }
+
+        .logo i { font-size: 1.3rem; color: var(--primary); }
+
+        .role-badge {
+            background: var(--accent-bg);
+            color: var(--accent);
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .topbar-center {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-warm);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.5rem 1rem;
+            width: 320px;
+        }
+
+        .topbar-center i { color: var(--primary-light); }
+        .topbar-center input {
+            background: transparent;
+            border: none;
+            outline: none;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--text);
+            width: 100%;
+        }
+        .topbar-center input::placeholder { color: var(--text-light); }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .topbar-btn {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 0.5rem 0.8rem;
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .topbar-btn:hover { background: var(--primary); color: white; }
+
+        /* ===== MAIN LAYOUT ===== */
+        .main-layout {
+            display: flex;
+            margin-top: 64px;
+            height: calc(100vh - 64px);
+        }
+
+        /* ===== LEFT: ORDER PANEL ===== */
+        .order-panel {
+            width: 380px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .order-panel-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .order-panel-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary);
+        }
+
+        .order-panel-title i { font-size: 1rem; }
+
+        .order-id {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+        }
+
+        .order-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .order-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.8rem;
+            background: var(--bg-warm);
+            border-radius: 12px;
+            margin-bottom: 0.6rem;
+            border: 1px solid var(--border-light);
+            transition: all 0.2s;
+        }
+
+        .order-item:hover { border-color: var(--primary-light); }
+
+        .order-item-img {
+            width: 44px; height: 44px;
+            border-radius: 10px;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: white;
+            flex-shrink: 0;
+        }
+        .order-item-img img { width: 100%; height: 100%; object-fit: contain; }
+
+        .order-item-info { flex: 1; }
+        .order-item-name { font-weight: 600; font-size: 0.85rem; }
+        .order-item-price { font-size: 0.8rem; color: var(--primary); font-weight: 500; margin-top: 2px; }
+
+        .order-item-qty {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .qty-btn {
+            width: 24px; height: 24px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .qty-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        .qty-value { font-weight: 700; font-size: 0.85rem; width: 18px; text-align: center; }
+        .order-item-total { font-weight: 700; color: var(--primary); font-size: 0.9rem; min-width: 55px; text-align: right; }
+
+        .order-item-delete {
+            width: 24px; height: 24px;
+            border: none; background: transparent;
+            color: var(--text-light); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .order-item-delete:hover { color: var(--accent); }
+
+        .empty-order { text-align: center; padding: 4rem 1rem; color: var(--text-light); }
+        .empty-order i { font-size: 2.5rem; margin-bottom: 0.8rem; display: block; }
+
+        /* Order Summary */
+        .order-summary {
+            padding: 1.25rem 1.5rem;
+            border-top: 2px solid var(--border);
+            background: var(--bg-warm);
+        }
+
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .summary-row.total {
+            margin-top: 0.75rem; padding-top: 0.75rem;
+            border-top: 1px solid var(--border);
+            font-size: 1.2rem; font-weight: 700; color: var(--primary);
+        }
+
+        .summary-label { color: var(--text-muted); }
+        .summary-value { font-weight: 600; }
+
+        .checkout-btn {
+            width: 100%; padding: 1rem; margin-top: 1rem;
+            border-radius: 12px; border: none;
+            background: var(--primary); color: white;
+            font-size: 0.95rem; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(139, 94, 60, 0.25);
+        }
+        .checkout-btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        .clear-btn {
+            width: 100%; padding: 0.6rem; margin-top: 0.5rem;
+            border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg-card); color: var(--text-muted);
+            font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
+        }
+        .clear-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* ===== CENTER: MENU AREA ===== */
+        .menu-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .menu-tabs {
+            display: flex; gap: 0.25rem;
+            padding: 1rem 1.5rem 0;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-card);
+        }
+
+        .menu-tab {
+            padding: 0.6rem 1.2rem;
+            border-radius: 10px 10px 0 0;
+            border: none; background: transparent;
+            color: var(--text-muted); font-size: 0.85rem; font-weight: 600;
+            cursor: pointer; transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -1px;
+        }
+
+        .menu-tab:hover { color: var(--primary); }
+        .menu-tab.active {
+            color: var(--primary);
+            background: var(--bg-warm);
+            border-bottom-color: var(--primary);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 1rem;
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .menu-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 94, 60, 0.08);
+            border-color: var(--primary);
+        }
+
+        .menu-card-img {
+            height: 100px;
+            background: var(--bg-warm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .menu-card-img img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
+
+        .menu-card-body { padding: 0.8rem; }
+        .menu-card-name { font-weight: 700; font-size: 0.85rem; margin-bottom: 0.2rem; }
+        .menu-card-desc { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.5rem; height: 32px; overflow: hidden; }
+        .menu-card-footer { display: flex; justify-content: space-between; align-items: center; }
+        .menu-card-price { font-weight: 700; color: var(--primary); font-size: 0.95rem; }
+
+        .add-btn {
+            width: 28px; height: 28px; border-radius: 8px; border: none;
+            background: var(--primary); color: white;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s; font-size: 0.8rem;
+        }
+        .add-btn:hover { background: var(--primary-dark); }
+
+        /* ===== RIGHT: INCOMING ORDERS ===== */
+        .orders-sidebar {
+            width: 340px;
+            background: var(--bg-card);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .orders-sidebar-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .orders-sidebar-title {
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary);
+        }
+
+        .live-indicator { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--success); font-weight: 600; }
+        .live-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+
+        .orders-list { flex: 1; overflow-y: auto; padding: 1rem; }
+
+        .order-card {
+            background: var(--bg-warm);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s;
+        }
+        .order-card:hover { border-color: var(--primary-light); }
+
+        .order-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .order-card-id { font-weight: 700; font-size: 0.85rem; color: var(--primary); }
+        .order-card-time { font-size: 0.75rem; color: var(--text-muted); }
+        .order-card-customer { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 500; }
+        .order-card-items { font-size: 0.78rem; color: var(--text); margin-bottom: 0.6rem; line-height: 1.4; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); padding: 5px 0; }
+        .order-card-note { font-size: 0.72rem; color: #a6432e; margin-bottom: 0.6rem; font-style: italic; }
+
+        .order-card-footer { display: flex; justify-content: space-between; align-items: center; }
+        .order-card-total { font-weight: 700; color: var(--primary); font-size: 0.95rem; }
+
+        .order-status-select {
+            padding: 0.35rem 0.5rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--primary);
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .order-status-select:focus { border-color: var(--primary); }
+
+        /* Toast Container */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: #333; color: white;
+            padding: 0.8rem 1.2rem; border-radius: 8px;
+            display: flex; align-items: center; gap: 8px;
+            font-size: 0.85rem; font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideInToast 0.3s ease;
+        }
+
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--accent); }
+        .toast.info { background: var(--primary); }
+
+        @keyframes slideInToast {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+<link rel="icon" href="static/images/logo.jpg">
+</head>
+<body>
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <a href="index.html" class="logo">
+                <i class="fas fa-mug-hot"></i>
+                <span>Cafe <em>no</em> Basko</span>
+            </a>
+            <span class="role-badge">Cashier Terminal</span>
+        </div>
+
+        <div class="topbar-center">
+            <i class="fas fa-search"></i>
+            <input type="text" id="search-menu-pos" placeholder="Search menu item...">
+        </div>
+
+        <div class="topbar-right">
+            <a href="admin.html" class="topbar-btn"><i class="fas fa-chart-pie"></i> Go to Admin</a>
+            <div class="cashier-profile">
+                <div class="cashier-avatar">MB</div>
+                <div>
+                    <div class="cashier-name">Maria Brown</div>
+                    <div class="cashier-role">Shift Manager</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main POS Layout -->
+    <div class="main-layout">
+        
+        <!-- LEFT: Counter Order Builder (Cart) -->
+        <aside class="order-panel">
+            <div class="order-panel-header">
+                <div class="order-panel-title">
+                    <i class="fas fa-shopping-cart"></i> Current Order
+                </div>
+                <div class="order-id">Table / Walk-in order</div>
+            </div>
+
+            <!-- Cart items list -->
+            <div class="order-items" id="pos-cart-items">
+                <!-- Dynamically filled -->
+            </div>
+
+            <!-- Summary and actions -->
+            <div class="order-summary">
+                <div class="summary-row">
+                    <span class="summary-label">Subtotal</span>
+                    <span class="summary-value" id="pos-subtotal">&#8369;0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">VAT (12% Included)</span>
+                    <span class="summary-value" id="pos-vat">&#8369;0.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span class="summary-label">Total</span>
+                    <span class="summary-value" id="pos-total">&#8369;0.00</span>
+                </div>
+
+                <button class="checkout-btn" id="pos-checkout-btn">
+                    <i class="fas fa-check-circle"></i> Place Order (₱)
+                </button>
+                <button class="clear-btn" id="pos-clear-btn">
+                    Clear Order
+                </button>
+            </div>
+        </aside>
+
+        <!-- CENTER: Menu Selection Grid -->
+        <main class="menu-area">
+            <div class="menu-tabs" id="pos-tabs">
+                <!-- Dynamic tabs -->
+            </div>
+
+            <div class="menu-grid" id="pos-menu-grid">
+                <!-- Dynamic cards -->
+            </div>
+        </main>
+
+        <!-- RIGHT: Live Active Orders Queue -->
+        <aside class="orders-sidebar">
+            <div class="orders-sidebar-header">
+                <div class="orders-sidebar-title">
+                    <i class="fas fa-bell"></i> Live Orders Queue
+                </div>
+                <div class="live-indicator">
+                    <div class="live-dot"></div> Live
+                </div>
+            </div>
+
+            <div class="orders-list" id="pos-incoming-queue">
+                <!-- Dynamic order cards -->
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- Toast container -->
+    <div id="toast-container"></div>
+
+    <script src="static/js/main.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Local Cashier POS Cart
+            let posCart = [];
+
+            // UI Elements
+            const searchInput = document.getElementById("search-menu-pos");
+            const posTabs = document.getElementById("pos-tabs");
+            const posMenuGrid = document.getElementById("pos-menu-grid");
+            const posCartItems = document.getElementById("pos-cart-items");
+            const posIncomingQueue = document.getElementById("pos-incoming-queue");
+
+            let activeCategory = "All";
+            let searchQuery = "";
+
+            // Seeding category list
+            const rawCategories = Array.from(new Set(window.MENU.map(item => item.category)));
+            rawCategories.sort();
+            const categories = ["All", ...rawCategories];
+
+            // Render POS categories
+            function renderCategories() {
+                posTabs.innerHTML = categories.map(cat => {
+                    const isActive = cat.toLowerCase() === activeCategory.toLowerCase() ? "active" : "";
+                    return `<button class="menu-tab ${isActive}" onclick="setPosCategory('${cat}')">${cat}</button>`;
+                }).join("");
+            }
+
+            window.setPosCategory = function(cat) {
+                activeCategory = cat;
+                renderCategories();
+                renderPosMenu();
+            };
+
+            // Render POS Menu products
+            function renderPosMenu() {
+                const q = searchQuery.toLowerCase().trim();
+                const filtered = window.MENU.filter(item => {
+                    const matchesCategory = (activeCategory === "All" || item.category.toLowerCase() === activeCategory.toLowerCase());
+                    const matchesSearch = (!q || item.name.toLowerCase().includes(q) || item.description.toLowerCase().includes(q));
+                    return matchesCategory && matchesSearch;
+                });
+
+                posMenuGrid.innerHTML = filtered.map(item => `
+                    <div class="menu-card" onclick="addToPosCart(${item.id})">
+                        <div class="menu-card-img"><img src="${item.image}" alt="${item.name}"></div>
+                        <div class="menu-card-body">
+                            <div class="menu-card-name">${item.name}</div>
+                            <div class="menu-card-desc">${item.description}</div>
+                            <div class="menu-card-footer">
+                                <span class="menu-card-price">&#8369;${item.price.toFixed(2)}</span>
+                                <button class="add-btn"><i class="fas fa-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `).join("");
+            }
+
+            // Search filtering
+            searchInput.addEventListener("input", (e) => {
+                searchQuery = e.target.value;
+                renderPosMenu();
+            });
+
+            // Add item to POS Cart
+            window.addToPosCart = function(itemId) {
+                const item = window.MENU.find(m => m.id === itemId);
+                if (!item) return;
+
+                const existing = posCart.find(p => p.id === itemId);
+                if (existing) {
+                    existing.qty++;
+                    existing.total = existing.qty * existing.price;
+                } else {
+                    posCart.push({
+                        id: item.id,
+                        name: item.name,
+                        price: item.price,
+                        image: item.image,
+                        qty: 1,
+                        total: item.price
+                    });
+                }
+                showToast("success", `Added ${item.name} to POS Cart`);
+                renderPosCart();
+            };
+
+            // Render POS Cart
+            function renderPosCart() {
+                if (posCart.length === 0) {
+                    posCartItems.innerHTML = `
+                        <div class="empty-order">
+                            <i class="fas fa-shopping-basket"></i>
+                            Cart is empty.<br>Click items on the right to add.
+                        </div>
+                    `;
+                    updatePosTotals(0);
+                    return;
+                }
+
+                posCartItems.innerHTML = posCart.map(item => `
+                    <div class="order-item">
+                        <div class="order-item-img"><img src="${item.image}" alt="${item.name}"></div>
+                        <div class="order-item-info">
+                            <div class="order-item-name">${item.name}</div>
+                            <div class="order-item-price">&#8369;${item.price.toFixed(2)}</div>
+                        </div>
+                        <div class="order-item-qty">
+                            <button class="qty-btn" onclick="adjustPosQty(${item.id}, -1)">-</button>
+                            <span class="qty-value">${item.qty}</span>
+                            <button class="qty-btn" onclick="adjustPosQty(${item.id}, 1)">+</button>
+                        </div>
+                        <div class="order-item-total">&#8369;${item.total.toFixed(2)}</div>
+                        <button class="order-item-delete" onclick="removeFromPosCart(${item.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `).join("");
+
+                const subtotal = posCart.reduce((sum, item) => sum + item.total, 0);
+                updatePosTotals(subtotal);
+            }
+
+            window.adjustPosQty = function(itemId, change) {
+                const item = posCart.find(p => p.id === itemId);
+                if (item) {
+                    item.qty += change;
+                    if (item.qty <= 0) {
+                        removeFromPosCart(itemId);
+                    } else {
+                        item.total = item.qty * item.price;
+                        renderPosCart();
+                    }
+                }
+            };
+
+            window.removeFromPosCart = function(itemId) {
+                const item = posCart.find(p => p.id === itemId);
+                posCart = posCart.filter(p => p.id !== itemId);
+                if (item) showToast("info", `Removed ${item.name} from cart`);
+                renderPosCart();
+            };
+
+            function updatePosTotals(subtotal) {
+                const vat = subtotal * 0.12;
+                document.getElementById("pos-subtotal").innerHTML = "&#8369;" + subtotal.toFixed(2);
+                document.getElementById("pos-vat").innerHTML = "&#8369;" + vat.toFixed(2);
+                document.getElementById("pos-total").innerHTML = "&#8369;" + subtotal.toFixed(2);
+            }
+
+            // Checkout Counter POS
+            document.getElementById("pos-checkout-btn").addEventListener("click", () => {
+                if (posCart.length === 0) {
+                    showToast("error", "Add items to POS first");
+                    return;
+                }
+
+                // Place order using global helper
+                const orderId = Math.random().toString(36).substring(2, 10).toUpperCase();
+                const orders = window.getOrders();
+                
+                const lineItems = posCart.map((item, idx) => ({
+                    line_id: "POS-" + idx,
+                    item_id: item.id,
+                    name: item.name,
+                    image: item.image,
+                    size: "Normal",
+                    sugar: "Normal",
+                    qty: item.qty,
+                    unit_price: item.price,
+                    line_total: item.total
+                }));
+
+                const total = posCart.reduce((sum, item) => sum + item.total, 0);
+
+                const newOrder = {
+                    order_id: orderId,
+                    customer_name: "Counter Walk-in",
+                    customer_email: "walkin@example.com",
+                    note: "Walk-in sale processed by Maria",
+                    line_items: lineItems,
+                    total: Math.round(total * 100) / 100,
+                    status: "Completed", // POS orders are instantly completed
+                    placed_at: new Date().toISOString()
+                };
+
+                orders.push(newOrder);
+                window.saveOrders(orders);
+
+                showToast("success", `POS Order #${orderId} processed successfully!`);
+                posCart = [];
+                renderPosCart();
+                
+                // Refresh local incoming orders queue
+                renderOrdersQueue();
+                
+                // Notify other windows
+                window.dispatchEvent(new Event('storage'));
+            });
+
+            document.getElementById("pos-clear-btn").addEventListener("click", () => {
+                posCart = [];
+                renderPosCart();
+                showToast("info", "POS order cleared");
+            });
+
+            // ===== RIGHT: Incoming Live Orders Queue =====
+            function renderOrdersQueue() {
+                const orders = window.getOrders();
+                // Filter for uncompleted orders to keep queue active
+                const activeOrders = orders.filter(o => o.status !== "Completed");
+                // Sort by date ascending (oldest first, so we prepare them in order!)
+                activeOrders.sort((a, b) => new Date(a.placed_at) - new Date(b.placed_at));
+
+                if (activeOrders.length === 0) {
+                    posIncomingQueue.innerHTML = `
+                        <div class="empty-order" style="padding-top: 6rem;">
+                            <i class="fas fa-clipboard-check" style="color:var(--success);"></i>
+                            No pending orders!<br>All orders are completed.
+                        </div>
+                    `;
+                    return;
+                }
+
+                posIncomingQueue.innerHTML = activeOrders.map(order => {
+                    const itemsStr = order.line_items.map(i => {
+                        const meta = [i.size, i.sugar].filter(Boolean).join(", ");
+                        return `<strong>${i.qty}x ${i.name}</strong> ${meta ? `(${meta})` : ""}`;
+                    }).join("<br>");
+                    
+                    const time = new Date(order.placed_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    const isNew = (Date.now() - new Date(order.placed_at).getTime() < 30000) ? "new" : "";
+
+                    return `
+                        <div class="order-card ${isNew}">
+                            <div class="order-card-header">
+                                <span class="order-card-id">#${order.order_id}</span>
+                                <span class="order-card-time">${time}</span>
+                            </div>
+                            <div class="order-card-customer">For: ${order.customer_name}</div>
+                            <div class="order-card-items">${itemsStr}</div>
+                            ${order.note ? `<div class="order-card-note"><i class="far fa-comment"></i> "${order.note}"</div>` : ""}
+                            <div class="order-card-footer">
+                                <span class="order-card-total">&#8369;${order.total.toFixed(2)}</span>
+                                <select class="order-status-select" onchange="updateQueueStatus('${order.order_id}', this)">
+                                    ${window.STATUS_STEPS.map(step => `
+                                        <option value="${step}" ${order.status === step ? "selected" : ""}>${step}</option>
+                                    `).join("")}
+                                </select>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            window.updateQueueStatus = function(orderId, selectEl) {
+                const newStatus = selectEl.value;
+                const orders = window.getOrders();
+                const order = orders.find(o => o.order_id === orderId);
+                
+                if (order) {
+                    order.status = newStatus;
+                    window.saveOrders(orders);
+                    showToast("info", `Order #${orderId} status set to: ${newStatus}`);
+                    
+                    // Re-render local structures
+                    renderOrdersQueue();
+                    
+                    // Notify other windows/tabs
+                    window.dispatchEvent(new Event('storage'));
+                }
+            };
+
+            // Toast notifications helper
+            const toastContainer = document.getElementById("toast-container");
+            function showToast(type, msg) {
+                const toast = document.createElement("div");
+                toast.className = `toast ${type}`;
+                
+                const icon = type === "success" ? "fa-check-circle" : (type === "error" ? "fa-exclamation-circle" : "fa-info-circle");
+                toast.innerHTML = `<i class="fas ${icon}"></i> <span>${msg}</span>`;
+                
+                toastContainer.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.transition = "opacity 0.5s, transform 0.5s";
+                    toast.style.opacity = "0";
+                    toast.style.transform = "translateX(100%)";
+                    setTimeout(() => toast.remove(), 500);
+                }, 3000);
+            }
+
+            // Sync with other windows/tabs
+            window.addEventListener("storage", () => {
+                renderOrdersQueue();
+            });
+
+            // Initial POS renders
+            renderCategories();
+            renderPosMenu();
+            renderPosCart();
+            renderOrdersQueue();
+        });
+    </script>
+</body>
+</html>

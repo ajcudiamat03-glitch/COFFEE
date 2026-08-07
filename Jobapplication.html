@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafe No Basco — Job Application Ticket</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="static/images/logo.jpg">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --roast: #241712;
+            --roast-ink: #1b120d;
+            --kraft: #c9a876;
+            --kraft-dark: #a8865a;
+            --cream: #f0e4ce;
+            --paper: #faf5ea;
+            --cinnamon: #b0451d;
+            --cinnamon-dk: #8f3714;
+            --sage: #56634a;
+            --line: rgba(27, 18, 13, 0.16);
+            --shadow: 0 12px 30px rgba(27, 18, 13, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background:
+                radial-gradient(ellipse at 15% 0%, rgba(176, 69, 29, 0.08), transparent 55%),
+                var(--cream);
+            background-attachment: fixed;
+            font-family: 'Work Sans', sans-serif;
+            color: var(--roast-ink);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.05;
+            background-image:
+                repeating-linear-gradient(0deg, transparent, transparent 2px, #000 2px, #000 3px);
+            mix-blend-mode: multiply;
+            z-index: 0;
+        }
+
+        .stage {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 28px 20px 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 28px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+        }
+
+        .mark {
+            width: 46px;
+            height: 46px;
+            flex: none;
+        }
+
+        .brand-text .name {
+            font-family: 'Big Shoulders Display', sans-serif;
+            font-weight: 800;
+            font-size: 22px;
+            letter-spacing: 0.02em;
+            line-height: 1;
+            color: var(--roast);
+            text-transform: uppercase;
+        }
+
+        .brand-text .tag {
+            font-family: 'Space Mono', monospace;
+            font-size: 10.5px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--cinnamon-dk);
+            margin-top: 3px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            border-radius: 8px;
+            padding: 10px 16px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border-color: var(--line);
+            color: var(--roast);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(27, 18, 13, 0.05);
+        }
+
+        .btn-solid {
+            background: var(--roast);
+            color: var(--cream);
+        }
+
+        .btn-solid:hover {
+            background: var(--roast-ink);
+            box-shadow: 0 6px 14px rgba(27, 18, 13, 0.25);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width:820px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tag {
+            background: linear-gradient(180deg, var(--roast) 0%, var(--roast-ink) 100%);
+            color: var(--cream);
+            border-radius: 16px;
+            padding: 30px 26px 26px;
+            position: relative;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .tag::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 90% -10%, rgba(201, 168, 118, 0.25), transparent 55%);
+            pointer-events: none;
+        }
+
+        .punch {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--cream);
+            margin: 0 auto 18px;
+            box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.35);
+        }
+
+        .eyebrow-pill {
+            display: inline-block;
+            font-family: 'Space Mono', monospace;
+            font-size: 10.5px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            background: rgba(240, 228, 206, 0.12);
+            border: 1px solid rgba(240, 228, 206, 0.3);
+            color: var(--kraft);
+            padding: 6px 12px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+        }
+
+        .tag h1 {
+            font-family: 'Big Shoulders Display', sans-serif;
+            font-weight: 700;
+            font-size: 34px;
+            line-height: 1.02;
+            margin: 0 0 14px;
+            color: var(--paper);
+        }
+
+        .tag p.lede {
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: rgba(250, 245, 234, 0.72);
+            margin: 0 0 26px;
+        }
+
+        .steps {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .steps li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 0;
+            border-top: 1px dashed rgba(240, 228, 206, 0.18);
+            font-size: 13.5px;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+
+        .steps li:first-child {
+            border-top: none;
+        }
+
+        .stamp {
+            width: 30px;
+            height: 30px;
+            flex: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            border: 2px solid rgba(240, 228, 206, 0.35);
+            color: rgba(240, 228, 206, 0.55);
+            transition: all 0.2s ease;
+        }
+
+        .steps li.done .stamp {
+            background: var(--cinnamon);
+            border-color: var(--cinnamon);
+            color: var(--paper);
+            transform: rotate(-8deg);
+        }
+
+        .steps li.active .stamp {
+            background: var(--kraft);
+            border-color: var(--kraft);
+            color: var(--roast-ink);
+        }
+
+        .steps li.done {
+            color: rgba(250, 245, 234, 0.8);
+        }
+
+        .steps li.active {
+            color: var(--paper);
+            font-weight: 700;
+        }
+
+        .steps li.upcoming {
+            color: rgba(250, 245, 234, 0.4);
+            cursor: not-allowed;
+        }
+
+        .tag-note {
+            margin-top: 26px;
+            padding-top: 18px;
+            border-top: 1px dashed rgba(240, 228, 206, 0.18);
+            font-size: 11.5px;
+            line-height: 1.55;
+            color: rgba(250, 245, 234, 0.55);
+        }
+
+        .tag-note b {
+            color: var(--kraft);
+        }
+
+        .ticket {
+            background: var(--paper);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--line);
+            position: relative;
+            min-height: 480px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .ticket-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 24px 28px 18px;
+            border-bottom: 1px dashed var(--line);
+        }
+
+        .ticket-head .num {
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+            color: var(--cinnamon-dk);
+            letter-spacing: 0.08em;
+        }
+
+        .ticket-head h2 {
+            font-family: 'Big Shoulders Display', sans-serif;
+            font-weight: 700;
+            font-size: 26px;
+            margin: 4px 0 0;
+            color: var(--roast);
+            text-transform: uppercase;
+            letter-spacing: 0.01em;
+        }
+
+        .section {
+            padding: 24px 28px;
+            flex: 1;
+        }
+
+        .step-panel {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .step-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        .field label {
+            display: block;
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--sage);
+            margin-bottom: 7px;
+        }
+
+        .field .hint {
+            font-size: 11.5px;
+            color: rgba(27, 18, 13, 0.45);
+            margin-top: 6px;
+        }
+
+        .error-msg {
+            font-size: 11.5px;
+            color: var(--cinnamon);
+            margin-top: 5px;
+            display: none;
+            font-weight: 600;
+        }
+
+        .field.invalid .error-msg {
+            display: block;
+        }
+
+        .field.invalid input,
+        .field.invalid select,
+        .field.invalid textarea {
+            border-color: var(--cinnamon) !important;
+            background-color: rgba(176, 69, 29, 0.04) !important;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        select,
+        textarea {
+            width: 100%;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 14.5px;
+            color: var(--roast-ink);
+            background: #fff;
+            border: 1.5px solid var(--line);
+            border-radius: 10px;
+            padding: 12px 14px;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--cinnamon);
+            box-shadow: 0 0 0 3px rgba(176, 69, 29, 0.14);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+            line-height: 1.55;
+        }
+
+        .row2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width:560px) {
+            .row2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+            padding: 9px 14px;
+            border-radius: 999px;
+            border: 1.5px solid var(--line);
+            background: #fff;
+            color: var(--roast-ink);
+            cursor: pointer;
+            transition: all .15s ease;
+
+        }
+
+        .chip.selected {
+            background: var(--sage);
+            border-color: var(--sage);
+            color: var(--paper);
+        }
+
+        .upload-box {
+            border: 1.5px dashed var(--kraft-dark);
+            background: rgba(201, 168, 118, 0.08);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--roast-ink);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .upload-box:hover {
+            background: rgba(201, 168, 118, 0.16);
+        }
+
+        .upload-box i {
+            font-size: 24px;
+            color: var(--cinnamon);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .upload-box b {
+            color: var(--cinnamon-dk);
+        }
+
+        .declare {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            background: rgba(86, 99, 74, 0.08);
+            border: 1px solid rgba(86, 99, 74, 0.25);
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 13px;
+            line-height: 1.55;
+            cursor: pointer;
+        }
+
+        .declare input {
+            margin-top: 3px;
+            cursor: pointer;
+        }
+
+        .ticket-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 20px 28px 26px;
+            border-top: 1px dashed var(--line);
+            flex-wrap: wrap;
+        }
+
+        .foot-left {
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            color: rgba(27, 18, 13, 0.45);
+        }
+
+        .foot-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Success ticket receipt view */
+        .receipt-ticket {
+            padding: 32px 28px;
+            text-align: center;
+        }
+
+        .receipt-stamp {
+            width: 72px;
+            height: 72px;
+            background: var(--sage);
+            color: var(--paper);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(86, 99, 74, 0.3);
+            animation: bounceIn 0.5s ease;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+
+            60% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .receipt-ticket h3 {
+            font-family: 'Big Shoulders Display', sans-serif;
+            font-size: 32px;
+            text-transform: uppercase;
+            margin: 0 0 10px;
+            color: var(--roast);
+        }
+
+        .receipt-details {
+            background: rgba(27, 18, 13, 0.03);
+            border: 1.5px dashed var(--line);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 24px 0;
+            text-align: left;
+            font-size: 13.5px;
+            line-height: 1.7;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            border-bottom: 1px dotted var(--line);
+            padding-bottom: 4px;
+        }
+
+        .receipt-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .receipt-row span.label {
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            color: var(--sage);
+            text-transform: uppercase;
+        }
+
+        .receipt-row span.val {
+            font-weight: 600;
+            color: var(--roast-ink);
+        }
+
+        footer.page-foot {
+            max-width: 1040px;
+            margin: 36px auto 0;
+            text-align: center;
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            color: rgba(27, 18, 13, 0.4);
+            letter-spacing: 0.04em;
+        }
+
+        footer.page-foot a {
+            color: var(--cinnamon-dk);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="stage">
+
+        <div class="topbar">
+            <a href="careers.html" class="brand">
+                <svg class="mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="24" cy="24" r="23" fill="#241712" />
+                    <path d="M14 20c0-1 1-2 2-2h14c1 0 2 1 2 2v8a9 9 0 0 1-18 0v-8z" stroke="#F0E4CE" stroke-width="2"
+                        fill="none" />
+                    <path d="M32 21h2.5c2 0 3.5 1.5 3.5 3.5S36.5 28 34.5 28H32" stroke="#F0E4CE" stroke-width="2"
+                        fill="none" />
+                    <path d="M18 12c0 1.5 2 1.5 2 3s-2 1.5-2 3" stroke="#B0451D" stroke-width="1.6" fill="none"
+                        stroke-linecap="round" />
+                    <path d="M23 12c0 1.5 2 1.5 2 3s-2 1.5-2 3" stroke="#B0451D" stroke-width="1.6" fill="none"
+                        stroke-linecap="round" />
+                </svg>
+                <div class="brand-text">
+                    <div class="name">Cafe No Basco</div>
+                    <div class="tag">Roasted &amp; Poured Daily</div>
+                </div>
+            </a>
+            <div class="topbar-actions">
+                <a class="btn btn-ghost" href="careers.html">&larr; Back to careers</a>
+                <a class="btn btn-solid" href="hr-management.html">HR Workspace</a>
+            </div>
+        </div>
+
+        <div class="grid">
+
+            <!-- Sidebar Step Tracker -->
+            <aside class="tag">
+                <div class="punch"></div>
+                <span class="eyebrow-pill">Employment Application</span>
+                <h1>Join the&nbsp;crew behind the&nbsp;counter.</h1>
+                <p class="lede">Every shift starts with a good pour. Tell us who you are, what you've done, and we'll
+                    get you scheduled for a chat.</p>
+
+                <ul class="steps" id="stepTracker">
+                    <li class="active" data-step="1">
+                        <span class="stamp">01</span> Personal information
+                    </li>
+                    <li class="upcoming" data-step="2">
+                        <span class="stamp">02</span> Position &amp; education
+                    </li>
+                    <li class="upcoming" data-step="3">
+                        <span class="stamp">03</span> Experience &amp; background
+                    </li>
+                    <li class="upcoming" data-step="4">
+                        <span class="stamp">04</span> Documents &amp; declaration
+                    </li>
+                </ul>
+
+                <div class="tag-note">
+                    <b>One cup at a time.</b> Complete all steps to submit your application ticket directly to our HR
+                    Manager workspace.
+                </div>
+            </aside>
+
+            <!-- Main Wizard Section -->
+            <main class="ticket" id="ticketMain">
+
+                <div class="ticket-head">
+                    <div>
+                        <div class="num" id="ticketStepNum">TICKET NO. 01 / 04</div>
+                        <h2 id="ticketStepTitle">Personal Information</h2>
+                    </div>
+                </div>
+
+                <form id="appForm" onsubmit="handleWizardSubmit(event)" novalidate>
+
+                    <!-- STEP 1: Personal Information -->
+                    <div class="section step-panel active" id="step1">
+                        <div class="field" id="field-fullName">
+                            <label for="fullName">Full Name *</label>
+                            <input type="text" id="fullName" placeholder="e.g. Maria Santos" required>
+                            <div class="error-msg">Please enter your full name (at least 3 characters).</div>
+                        </div>
+
+                        <div class="row2">
+                            <div class="field" id="field-email">
+                                <label for="email">Email Address *</label>
+                                <input type="email" id="email" placeholder="maria.santos@gmail.com" required>
+                                <div class="error-msg">Please enter a valid email address.</div>
+                            </div>
+                            <div class="field" id="field-phone">
+                                <label for="phone">Phone Number *</label>
+                                <input type="tel" id="phone" placeholder="0917-000-0000" required>
+                                <div class="error-msg">Please enter a valid 11-digit mobile number (e.g. 09171234567).
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="field" id="field-branch">
+                            <label for="branch">Preferred Branch Location *</label>
+                            <select id="branch">
+                                <option value="Dasmariñas Branch" selected>Dasmariñas Branch</option>
+                                <option value="Batanes Main Branch">Batanes Main Branch</option>
+                                <option value="Manila Pop-up">Manila Pop-up Branch</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: Position & Education -->
+                    <div class="section step-panel" id="step2">
+                        <div class="row2">
+                            <div class="field" id="field-position">
+                                <label for="position">Position Applied For *</label>
+                                <select id="position" required>
+                                    <option value="">-- Select Position --</option>
+                                    <option value="Barista">Barista</option>
+                                    <option value="Front-of-House">Front-of-House</option>
+                                    <option value="Kitchen Staff">Kitchen Staff</option>
+                                    <option value="Shift Manager">Shift Manager</option>
+                                </select>
+                                <div class="error-msg">Please select a position.</div>
+                            </div>
+
+                            <div class="field" id="field-type">
+                                <label for="type">Employment Type *</label>
+                                <select id="type">
+                                    <option value="Full-time">Full-time</option>
+                                    <option value="Part-time">Part-time</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row2">
+                            <div class="field" id="field-availability">
+                                <label for="availability">Shift Availability *</label>
+                                <select id="availability" required>
+                                    <option value="">-- Select Availability --</option>
+                                    <option value="Morning Shifts (6 AM - 2 PM)">Morning Shifts (6 AM - 2 PM)</option>
+                                    <option value="Afternoon/Evening (2 PM - 10 PM)">Afternoon/Evening (2 PM - 10 PM)
+                                    </option>
+                                    <option value="Full Open Availability">Full Open Availability</option>
+                                    <option value="Weekends Only">Weekends Only</option>
+                                </select>
+                                <div class="error-msg">Please select your availability.</div>
+                            </div>
+
+                            <div class="field" id="field-education">
+                                <label for="education">Highest Education Level *</label>
+                                <select id="education">
+                                    <option value="College Undergraduate">College Undergraduate</option>
+                                    <option value="Bachelor's Degree">Bachelor's Degree</option>
+                                    <option value="High School Graduate">High School Graduate</option>
+                                    <option value="Vocational / Technical">Vocational / Technical</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: Experience & Background -->
+                    <div class="section step-panel" id="step3">
+                        <div class="row2">
+                            <div class="field" id="field-empStatus">
+                                <label for="empStatus">Current employment status</label>
+                                <select id="empStatus">
+                                    <option value="Not currently employed">Not currently employed</option>
+                                    <option value="Employed, part-time">Employed, part-time</option>
+                                    <option value="Employed, full-time">Employed, full-time</option>
+                                    <option value="Student">Student</option>
+                                </select>
+                            </div>
+                            <div class="field" id="field-experience">
+                                <label for="experience">Years in food &amp; beverage service</label>
+                                <select id="experience">
+                                    <option value="No prior experience">No prior experience</option>
+                                    <option value="Less than 1 year">Less than 1 year</option>
+                                    <option value="1-2 years" selected>1-2 years</option>
+                                    <option value="3+ years">3+ years</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label>Skills behind the bar</label>
+                            <div class="chip-row">
+                                <span class="chip selected">Espresso &amp; latte art</span>
+                                <span class="chip selected">Barista skills</span>
+                                <span class="chip">Cash handling</span>
+                                <span class="chip">Food prep</span>
+                                <span class="chip">Customer service</span>
+                                <span class="chip">Inventory &amp; stock</span>
+                                <span class="chip">POS systems</span>
+                            </div>
+                        </div>
+
+                        <div class="field" id="field-about">
+                            <label for="about">Tell us about your experience / Why Cafe No Basco? *</label>
+                            <textarea id="about" placeholder="Tell us about yourself, your passion for coffee or customer service, and why you'd like to join our team..." required></textarea>
+                            <div class="hint">Minimum 10 characters required.</div>
+                            <div class="error-msg">Please write at least 10 characters explaining your interest.</div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 4: Documents & Declaration -->
+                    <div class="section step-panel" id="step4">
+                        <div class="field">
+                            <label>Resume / Curriculum Vitae (Optional)</label>
+                            <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+                                <i class="fas fa-file-pdf"></i>
+                                <div>Click to browse or drop your resume (PDF, DOCX)</div>
+                                <span id="fileNameDisplay" style="font-size:11px; color:var(--sage); font-weight:600; margin-top:6px; display:block;">No file chosen</span>
+                            </div>
+                            <input type="file" id="fileInput" style="display:none;" onchange="handleFileSelect(this)">
+                        </div>
+
+                        <div class="field">
+                            <label for="reference">Character Reference (Name &amp; Phone)</label>
+                            <input type="text" id="reference" placeholder="e.g. John Doe - (0917) 123-4567 (Former Supervisor)">
+                        </div>
+
+                        <div class="field" id="field-declaration">
+                            <label class="declare">
+                                <input type="checkbox" id="declaration" required>
+                                <span>I certify that all information provided in this employment application ticket is true, accurate, and complete to the best of my knowledge. *</span>
+                            </label>
+                            <div class="error-msg" style="margin-top:8px;">You must certify the declaration before submitting.</div>
+                        </div>
+                    </div>
+
+                </form>
+
+                <!-- Footer Navigation Buttons -->
+                <div class="ticket-foot" id="ticketFooter">
+                    <div class="foot-left" id="footStepStatus">Autosaved · Step 1 of 4</div>
+                    <div class="foot-actions">
+                        <button type="button" class="btn btn-ghost" id="prevBtn" onclick="changeStep(-1)" style="display:none;">&larr; Previous</button>
+                        <button type="button" class="btn btn-solid" id="nextBtn" onclick="changeStep(1)">Continue to position &rarr;</button>
+                    </div>
+                </div>
+
+            </main>
+
+        </div>
+
+        <footer class="page-foot">
+            Cafe No Basco Careers · Need help with your ticket? <a href="hr-management.html">Visit HR management workspace</a>
+        </footer>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        // Step Titles & Next Button Text mapping
+        const STEP_META = {
+            1: { title: "Personal Information", nextText: "Continue to position &rarr;" },
+            2: { title: "Position & Education", nextText: "Continue to experience &rarr;" },
+            3: { title: "Experience & Background", nextText: "Continue to documents &rarr;" },
+            4: { title: "Documents & Declaration", nextText: "Submit Ticket &#10003;" }
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Check for position URL parameter e.g., Jobapplication.html?position=Barista
+            const urlParams = new URLSearchParams(window.location.search);
+            const posParam = urlParams.get('position');
+            if (posParam) {
+                const posSelect = document.getElementById("position");
+                if (posSelect) {
+                    posSelect.value = posParam;
+                }
+            }
+
+            // Interactive skills chips
+            document.querySelectorAll('.chip').forEach(chip => {
+                chip.addEventListener('click', () => chip.classList.toggle('selected'));
+            });
+
+            // Make step tracker items clickable for completed steps
+            document.querySelectorAll('#stepTracker li').forEach(li => {
+                li.addEventListener('click', () => {
+                    const stepNum = parseInt(li.getAttribute('data-step'));
+                    if (stepNum < currentStep) {
+                        goToStep(stepNum);
+                    }
+                });
+            });
+
+            renderStep();
+        });
+
+        function handleFileSelect(input) {
+            const display = document.getElementById('fileNameDisplay');
+            if (input.files && input.files[0]) {
+                display.textContent = `Attached: ${input.files[0].name}`;
+                display.style.color = "var(--cinnamon-dk)";
+            } else {
+                display.textContent = "No file chosen";
+                display.style.color = "var(--sage)";
+            }
+        }
+
+        function validateStep(step) {
+            let isValid = true;
+
+            const clearErr = (id) => {
+                const f = document.getElementById(id);
+                if (f) f.classList.remove('invalid');
+            };
+
+            const setErr = (id) => {
+                const f = document.getElementById(id);
+                if (f) f.classList.add('invalid');
+                isValid = false;
+            };
+
+            if (step === 1) {
+                clearErr('field-fullName');
+                clearErr('field-email');
+                clearErr('field-phone');
+
+                const name = document.getElementById('fullName').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const phone = document.getElementById('phone').value.trim();
+
+                if (name.length < 3) setErr('field-fullName');
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) setErr('field-email');
+                const cleanPhone = phone.replace(/[\s-]/g, "");
+                if (!(/^09\d{9}$/.test(cleanPhone) || /^\+639\d{9}$/.test(cleanPhone))) setErr('field-phone');
+            }
+            else if (step === 2) {
+                clearErr('field-position');
+                clearErr('field-availability');
+
+                const pos = document.getElementById('position').value;
+                const avail = document.getElementById('availability').value;
+
+                if (!pos) setErr('field-position');
+                if (!avail) setErr('field-availability');
+            }
+            else if (step === 3) {
+                clearErr('field-about');
+                const about = document.getElementById('about').value.trim();
+                if (about.length < 10) setErr('field-about');
+            }
+            else if (step === 4) {
+                clearErr('field-declaration');
+                const decl = document.getElementById('declaration').checked;
+                if (!decl) setErr('field-declaration');
+            }
+
+            return isValid;
+        }
+
+        function changeStep(direction) {
+            if (direction === 1) {
+                if (!validateStep(currentStep)) return;
+                if (currentStep === totalSteps) {
+                    submitApplication();
+                    return;
+                }
+            }
+            goToStep(currentStep + direction);
+        }
+
+        function goToStep(step) {
+            if (step < 1 || step > totalSteps) return;
+            currentStep = step;
+            renderStep();
+        }
+
+        function renderStep() {
+            // 1. Update step panels
+            document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+            const activePanel = document.getElementById(`step${currentStep}`);
+            if (activePanel) activePanel.classList.add('active');
+
+            // 2. Update step titles & header
+            document.getElementById('ticketStepNum').textContent = `TICKET NO. 0${currentStep} / 0${totalSteps}`;
+            document.getElementById('ticketStepTitle').textContent = STEP_META[currentStep].title;
+            document.getElementById('footStepStatus').textContent = `Autosaved · Step ${currentStep} of ${totalSteps}`;
+
+            // 3. Update footer buttons
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            prevBtn.style.display = currentStep > 1 ? 'inline-flex' : 'none';
+            nextBtn.innerHTML = STEP_META[currentStep].nextText;
+
+            // 4. Update sidebar step tracker UI
+            document.querySelectorAll('#stepTracker li').forEach(li => {
+                const s = parseInt(li.getAttribute('data-step'));
+                li.classList.remove('active', 'done', 'upcoming');
+
+                if (s === currentStep) {
+                    li.classList.add('active');
+                    li.querySelector('.stamp').textContent = `0${s}`;
+                } else if (s < currentStep) {
+                    li.classList.add('done');
+                    li.querySelector('.stamp').innerHTML = '&#10003;';
+                } else {
+                    li.classList.add('upcoming');
+                    li.querySelector('.stamp').textContent = `0${s}`;
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleWizardSubmit(e) {
+            e.preventDefault();
+            changeStep(1);
+        }
+
+        function submitApplication() {
+            const selectedChips = Array.from(document.querySelectorAll('.chip.selected')).map(c => c.textContent.trim()).join(", ");
+            const appId = "APP-2026-" + Math.floor(100 + Math.random() * 900);
+
+            const formData = {
+                id: appId,
+                fullName: document.getElementById('fullName').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                branch: document.getElementById('branch').value,
+                position: document.getElementById('position').value,
+                type: document.getElementById('type').value,
+                availability: document.getElementById('availability').value,
+                education: document.getElementById('education').value,
+                empStatus: document.getElementById('empStatus').value,
+                experienceYears: document.getElementById('experience').value,
+                skills: selectedChips,
+                about: document.getElementById('about').value.trim(),
+                reference: document.getElementById('reference').value.trim() || 'N/A',
+                appliedDate: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+            };
+
+            // Save to localStorage for HR Management system integration
+            const existingApps = JSON.parse(localStorage.getItem("basco_hr_applicants") || "[]");
+            const newAppRecord = {
+                id: formData.id,
+                name: formData.fullName,
+                email: formData.email,
+                phone: formData.phone,
+                position: formData.position,
+                type: formData.type,
+                location: formData.branch,
+                appliedDate: formData.appliedDate,
+                interviewStatus: "— (Pending Review)",
+                onboardingStatus: "— (Not started)",
+                status: "Pending",
+                experience: `${formData.experienceYears} experience | Skills: ${formData.skills} | Statement: ${formData.about}`
+            };
+
+            existingApps.unshift(newAppRecord);
+            localStorage.setItem("basco_hr_applicants", JSON.stringify(existingApps));
+
+            // Render Success Receipt Ticket
+            renderSuccessReceipt(formData);
+        }
+
+        function renderSuccessReceipt(data) {
+            const main = document.getElementById('ticketMain');
+            main.innerHTML = `
+                <div class="receipt-ticket">
+                    <div class="receipt-stamp"><i class="fas fa-check"></i></div>
+                    <h3>Application Ticket Issued</h3>
+                    <p style="color:var(--sage); font-size:14px; margin-bottom:20px;">
+                        Thank you, <strong>${data.fullName}</strong>! Your application has been logged into our HR system.
+                    </p>
+
+                    <div class="receipt-details">
+                        <div class="receipt-row">
+                            <span class="label">Ticket Reference</span>
+                            <span class="val" style="color:var(--cinnamon);">${data.id}</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="label">Position</span>
+                            <span class="val">${data.position} (${data.type})</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="label">Location</span>
+                            <span class="val">${data.branch}</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="label">Candidate Email</span>
+                            <span class="val">${data.email}</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="label">Application Date</span>
+                            <span class="val">${data.appliedDate}</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="label">Review Status</span>
+                            <span class="val" style="color:var(--sage);">Pending HR Screening</span>
+                        </div>
+                    </div>
+
+                    <p style="font-size:12px; color:rgba(27,18,13,0.5); line-height:1.6; max-width:500px; margin:0 auto 24px;">
+                        📩 Confirmation email sent to <strong>${data.email}</strong>. Our HR team (<em>hr@cafenobasco.com</em>) will review your ticket and contact you within 3 business days.
+                    </p>
+
+                    <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+                        <a href="careers.html" class="btn btn-ghost">&larr; Back to Careers</a>
+                        <a href="hr-management.html" class="btn btn-solid"><i class="fas fa-users-cog"></i> View in HR Workspace</a>
+                    </div>
+                </div>
+            `;
+
+            // Update sidebar steps to all complete
+            document.querySelectorAll('#stepTracker li').forEach(li => {
+                li.classList.remove('active', 'upcoming');
+                li.classList.add('done');
+                li.querySelector('.stamp').innerHTML = '&#10003;';
+            });
+        }
+    </script>
+</body>
+
+</html>

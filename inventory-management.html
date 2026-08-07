@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory Management — Café no Basco</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- React & Babel CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      /* Matching Café no Basco Design Token Palette */
+      --bg-main: #F7F4EF;
+      --bg-card: #FFFFFF;
+      --bg-card-subtle: #FAF8F5;
+      --sidebar-bg: linear-gradient(180deg, #1c1412 0%, #0d0807 100%);
+      --accent: #a88b4a;
+      --accent-dark: #8B5A3C;
+      --accent-light: #f4ebe0;
+      --accent-gold: #c9a96e;
+      --border-light: #E5DFD5;
+      --text-primary: #1F1E1D;
+      --text-muted: #7A7369;
+      --text-dim: #A39B90;
+
+      /* Status Accents */
+      --status-pending-bg: #FFF3D6;
+      --status-pending-text: #946800;
+      --status-in-progress-bg: #E3F2FD;
+      --status-in-progress-text: #0D47A1;
+      --status-success-bg: #E8F5E9;
+      --status-success-text: #1B5E20;
+      --status-danger-bg: #FFEBEE;
+      --status-danger-text: #C62828;
+
+      --sidebar-width: 270px;
+      --font-display: 'Playfair Display', serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* App Container */
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar (Dark Espresso Theme) */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: var(--sidebar-width);
+      height: 100vh;
+      background: var(--sidebar-bg);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      z-index: 200;
+      color: #ffffff;
+    }
+
+    .sidebar-header {
+      padding: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar-logo {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-sub {
+      font-size: 0.72rem;
+      color: #a39b90;
+      margin-top: 4px;
+      margin-left: 28px;
+      letter-spacing: 0.5px;
+      font-weight: 500;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      color: #a39b90;
+      font-size: 0.86rem;
+      font-weight: 500;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: all 0.2s ease;
+      font-family: var(--font-body);
+    }
+
+    .nav-item:hover {
+      background: rgba(201, 169, 110, 0.12);
+      color: #ffffff;
+    }
+
+    .nav-item.active {
+      background: var(--accent-gold);
+      color: #000000;
+      font-weight: 700;
+    }
+
+    .nav-item i {
+      width: 18px;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background: #ffffff;
+      color: #000000;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-family: var(--font-mono);
+    }
+
+    .sidebar-footer {
+      padding: 16px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      color: #000000;
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .exit-link {
+      color: #a39b90;
+      text-decoration: none;
+      font-size: 0.82rem;
+      transition: color 0.2s;
+    }
+
+    .exit-link:hover {
+      color: #f87171;
+    }
+
+    /* Main Content Wrapper */
+    .main-wrapper {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Batanes Ivatan Stacked-Stone Divider Strip */
+    .stacked-stone-divider {
+      height: 7px;
+      background: repeating-linear-gradient(
+        90deg,
+        #4A3E38 0px, #4A3E38 18px,
+        #6B5C54 18px, #6B5C54 36px,
+        #8C7B70 36px, #8C7B70 52px,
+        #a88b4a 52px, #a88b4a 64px
+      );
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    /* Topbar */
+    .topbar {
+      background: var(--bg-main);
+      padding: 24px 32px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .workspace-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .topbar h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+    }
+
+    .topbar-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pill-container {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 24px;
+      padding: 6px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    /* Content Area */
+    .content-area {
+      padding: 8px 32px 40px;
+      flex: 1;
+    }
+
+    /* Cards & Containers */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title i {
+      color: var(--accent);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Signature Batanes "Wind Dial" Gauge (SVG Ring) */
+    .wind-dial-wrapper {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wind-dial-svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+
+    .wind-dial-bg {
+      fill: none;
+      stroke: var(--bg-card-subtle);
+      stroke-width: 6;
+    }
+
+    .wind-dial-meter {
+      fill: none;
+      stroke-width: 6;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;
+    }
+
+    .wind-dial-text {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.75rem;
+      color: var(--text-primary);
+    }
+
+    /* Buttons */
+    .btn {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      font-family: var(--font-body);
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-solid {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-solid:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+      color: #ffffff;
+    }
+
+    .btn-solid:disabled {
+      background: #d5cfc4;
+      border-color: #d5cfc4;
+      color: #7a7369;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      background: var(--status-danger-bg);
+      border-color: rgba(198, 40, 40, 0.3);
+      color: var(--status-danger-text);
+    }
+
+    .btn-danger:hover {
+      background: #ffcdd2;
+      border-color: var(--status-danger-text);
+      color: var(--status-danger-text);
+    }
+
+    /* Tables */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-card-subtle);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+      color: var(--text-primary);
+    }
+
+    tbody tr:hover {
+      background: var(--bg-card-subtle);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-pending {
+      background: var(--status-pending-bg);
+      color: var(--status-pending-text);
+    }
+
+    .badge-preparing {
+      background: var(--status-in-progress-bg);
+      color: var(--status-in-progress-text);
+    }
+
+    .badge-success {
+      background: var(--status-success-bg);
+      color: var(--status-success-text);
+    }
+
+    .badge-danger {
+      background: var(--status-danger-bg);
+      color: var(--status-danger-text);
+    }
+
+    /* Search Input */
+    .search-input {
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      padding: 6px 14px 6px 32px;
+      font-size: 0.8rem;
+      outline: none;
+      color: var(--text-primary);
+      width: 220px;
+      transition: all 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      width: 260px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-muted);
+    }
+
+    .empty-state i {
+      font-size: 2.5rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    @media (max-width: 768px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        display: none;
+      }
+      .main-wrapper {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // Initial Data Engine
+    const INITIAL_INGREDIENTS = [
+      { id: "ING-001", name: "Batanes Organic Coffee Beans", stock: 18.5, reorder: 5.0, unit: "kg", cost: 450, supplier: "Ivatan Roast Co." },
+      { id: "ING-002", name: "Fresh Milk", stock: 8.0, reorder: 10.0, unit: "L", cost: 95, supplier: "Cavite Dairy Farm" },
+      { id: "ING-003", name: "Wild Batanes Honey", stock: 2.2, reorder: 3.0, unit: "kg", cost: 380, supplier: "Uyugan Wild Honey" },
+      { id: "ING-004", name: "Artisanal Sugar", stock: 12.0, reorder: 4.0, unit: "kg", cost: 65, supplier: "Luzon Sugar Supply" },
+      { id: "ING-005", name: "Cold Brew Roast Beans", stock: 14.0, reorder: 5.0, unit: "kg", cost: 420, supplier: "Ivatan Roast Co." },
+      { id: "ING-006", name: "Cocoa Powder", stock: 1.5, reorder: 2.0, unit: "kg", cost: 280, supplier: "Manila Spice & Cocoa" }
+    ];
+
+    const INITIAL_RECIPES = [
+      {
+        id: "REC-01",
+        product: "Basco Signature Brew",
+        ingredients: [
+          { ingId: "ING-001", name: "Batanes Organic Coffee Beans", qty: 0.02, unit: "kg" },
+          { ingId: "ING-004", name: "Artisanal Sugar", qty: 0.01, unit: "kg" }
+        ]
+      },
+      {
+        id: "REC-02",
+        product: "Vinta Latte",
+        ingredients: [
+          { ingId: "ING-001", name: "Batanes Organic Coffee Beans", qty: 0.018, unit: "kg" },
+          { ingId: "ING-002", name: "Fresh Milk", qty: 0.25, unit: "L" }
+        ]
+      },
+      {
+        id: "REC-03",
+        product: "Ivatan Honey Toast & Latte Combo",
+        ingredients: [
+          { ingId: "ING-001", name: "Batanes Organic Coffee Beans", qty: 0.018, unit: "kg" },
+          { ingId: "ING-002", name: "Fresh Milk", qty: 0.2, unit: "L" },
+          { ingId: "ING-003", name: "Wild Batanes Honey", qty: 0.05, unit: "kg" }
+        ]
+      },
+      {
+        id: "REC-04",
+        product: "Batanes Cold Brew",
+        ingredients: [
+          { ingId: "ING-005", name: "Cold Brew Roast Beans", qty: 0.03, unit: "kg" }
+        ]
+      }
+    ];
+
+    const INITIAL_ORDERS = [
+      { id: "ORD-1001", customer: "Maria Santos", item: "Vinta Latte", qty: 2, status: "queued", time: "10:14 AM" },
+      { id: "ORD-1002", customer: "Juan Dela Cruz", item: "Basco Signature Brew", qty: 1, status: "queued", time: "10:18 AM" },
+      { id: "ORD-1003", customer: "Elena Reyes", item: "Ivatan Honey Toast & Latte Combo", qty: 1, status: "queued", time: "10:22 AM" }
+    ];
+
+    const INITIAL_SUPPLIERS = [
+      { id: "SUP-01", name: "Ivatan Roast Co.", contact: "Basco, Batanes", phone: "(046) 889-2026", leadTime: "2 Days" },
+      { id: "SUP-02", name: "Cavite Dairy Farm", contact: "Dasmariñas, Cavite", phone: "0917-111-2222", leadTime: "1 Day" },
+      { id: "SUP-03", name: "Uyugan Wild Honey", contact: "Uyugan, Batanes", phone: "0918-555-4321", leadTime: "3 Days" }
+    ];
+
+    // SVG Wind Dial Component
+    function WindDial({ percentage }) {
+      const radius = 24;
+      const circumference = 2 * Math.PI * radius;
+      const strokeDashoffset = circumference - (Math.min(100, Math.max(0, percentage)) / 100) * circumference;
+
+      let color = "#1B5E20"; // Green
+      if (percentage <= 25) color = "#C62828"; // Danger
+      else if (percentage <= 50) color = "#946800"; // Warning
+
+      return (
+        <div className="wind-dial-wrapper" title={`${percentage.toFixed(0)}% Stock Level`}>
+          <svg className="wind-dial-svg" viewBox="0 0 60 60">
+            <circle className="wind-dial-bg" cx="30" cy="30" r={radius} />
+            <circle
+              className="wind-dial-meter"
+              cx="30"
+              cy="30"
+              r={radius}
+              stroke={color}
+              strokeDasharray={circumference}
+              strokeDashoffset={strokeDashoffset}
+            />
+          </svg>
+          <div className="wind-dial-text">{percentage.toFixed(0)}%</div>
+        </div>
+      );
+    }
+
+    // Main App
+    function App() {
+      const [activeTab, setActiveTab] = useState("dashboard");
+      const [ingredients, setIngredients] = useState(() => JSON.parse(localStorage.getItem("basco_inventory_ingredients")) || INITIAL_INGREDIENTS);
+      const [recipes, setRecipes] = useState(() => JSON.parse(localStorage.getItem("basco_inventory_recipes")) || INITIAL_RECIPES);
+      const [orders, setOrders] = useState(() => JSON.parse(localStorage.getItem("basco_inventory_orders")) || INITIAL_ORDERS);
+      const [suppliers, setSuppliers] = useState(() => JSON.parse(localStorage.getItem("basco_inventory_suppliers")) || INITIAL_SUPPLIERS);
+      const [pos, setPos] = useState(() => JSON.parse(localStorage.getItem("basco_inventory_pos")) || []);
+      const [logs, setLogs] = useState(() => JSON.parse(localStorage.getItem("basco_inventory_logs")) || [
+        { id: "LOG-01", time: "10:00 AM", type: "Initial", desc: "System initialized with Ivatan stock engine", qty: "—" }
+      ]);
+
+      const [searchQuery, setSearchQuery] = useState("");
+
+      // Persist state
+      useEffect(() => { localStorage.setItem("basco_inventory_ingredients", JSON.stringify(ingredients)); }, [ingredients]);
+      useEffect(() => { localStorage.setItem("basco_inventory_recipes", JSON.stringify(recipes)); }, [recipes]);
+      useEffect(() => { localStorage.setItem("basco_inventory_orders", JSON.stringify(orders)); }, [orders]);
+      useEffect(() => { localStorage.setItem("basco_inventory_suppliers", JSON.stringify(suppliers)); }, [suppliers]);
+      useEffect(() => { localStorage.setItem("basco_inventory_pos", JSON.stringify(pos)); }, [pos]);
+      useEffect(() => { localStorage.setItem("basco_inventory_logs", JSON.stringify(logs)); }, [logs]);
+
+      // KPIs
+      const queuedOrdersCount = useMemo(() => orders.filter(o => o.status === "queued" || o.status === "preparing").length, [orders]);
+      const lowStockCount = useMemo(() => ingredients.filter(i => i.stock <= i.reorder).length, [ingredients]);
+      const stockValue = useMemo(() => ingredients.reduce((sum, i) => sum + (i.stock * i.cost), 0), [ingredients]);
+      const openPOsCount = useMemo(() => pos.filter(p => p.status === "Pending").length, [pos]);
+
+      // Helper to log movements
+      const addLog = (type, desc, qty) => {
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setLogs(prev => [{ id: `LOG-${Date.now()}`, time: timeStr, type, desc, qty }, ...prev]);
+      };
+
+      // Check order stock sufficiency
+      const checkOrderStock = (order) => {
+        const rec = recipes.find(r => r.product === order.item);
+        if (!rec) return { possible: true, missing: null };
+
+        for (let item of rec.ingredients) {
+          const ing = ingredients.find(i => i.id === item.ingId);
+          const needed = item.qty * order.qty;
+          if (!ing || ing.stock < needed) {
+            return { possible: false, missing: item.name };
+          }
+        }
+        return { possible: true, missing: null };
+      };
+
+      // Start preparing order (Deduct stock!)
+      const handleStartPreparing = (order) => {
+        const check = checkOrderStock(order);
+        if (!check.possible) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Insufficient Stock',
+            text: `Cannot prepare ${order.item}. Insufficient stock for ${check.missing}.`,
+            confirmButtonColor: '#a88b4a'
+          });
+          return;
+        }
+
+        const rec = recipes.find(r => r.product === order.item);
+        if (rec) {
+          setIngredients(prev => prev.map(ing => {
+            const req = rec.ingredients.find(i => i.ingId === ing.id);
+            if (req) {
+              const deducted = req.qty * order.qty;
+              return { ...ing, stock: Math.max(0, ing.stock - deducted) };
+            }
+            return ing;
+          }));
+
+          rec.ingredients.forEach(req => {
+            addLog("Deduction", `Deducted for Order #${order.id} (${order.item})`, `-${(req.qty * order.qty).toFixed(3)} ${req.unit}`);
+          });
+        }
+
+        setOrders(prev => prev.map(o => o.id === order.id ? { ...o, status: "preparing" } : o));
+        Swal.fire({ icon: 'success', title: 'Preparing Order', text: `Deducted ingredients for ${order.item}.`, confirmButtonColor: '#a88b4a' });
+      };
+
+      // Advance order status
+      const handleAdvanceOrder = (orderId, nextStatus) => {
+        setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: nextStatus } : o));
+      };
+
+      // Create Purchase Order
+      const handleCreatePO = (ing) => {
+        const defaultQty = (ing.reorder * 2).toFixed(1);
+        Swal.fire({
+          title: `Create Purchase Order — ${ing.name}`,
+          html: `
+            <div style="text-align:left; font-size:0.85rem;">
+              <p style="margin-bottom:8px;"><strong>Supplier:</strong> ${ing.supplier}</p>
+              <p style="margin-bottom:8px;"><strong>Current Stock:</strong> ${ing.stock} ${ing.unit}</p>
+              <label style="font-weight:600; display:block; margin-top:12px;">Order Quantity (${ing.unit})</label>
+              <input id="po-qty" type="number" step="0.1" class="swal2-input" value="${defaultQty}">
+            </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: 'Generate PO',
+          confirmButtonColor: '#a88b4a',
+          preConfirm: () => {
+            const q = parseFloat(document.getElementById("po-qty").value);
+            if (!q || q <= 0) Swal.showValidationMessage("Enter a valid quantity");
+            return q;
+          }
+        }).then(res => {
+          if (res.isConfirmed) {
+            const qty = res.value;
+            const newPO = {
+              id: `PO-${Date.now().toString().slice(-4)}`,
+              ingId: ing.id,
+              ingName: ing.name,
+              supplier: ing.supplier,
+              qty: qty,
+              unit: ing.unit,
+              totalCost: qty * ing.cost,
+              status: "Pending",
+              date: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit' })
+            };
+            setPos(prev => [newPO, ...prev]);
+            addLog("PO Created", `Generated PO for ${ing.name}`, `+${qty} ${ing.unit}`);
+            Swal.fire({ icon: 'success', title: 'PO Created', text: `Purchase order generated for ${ing.supplier}.`, confirmButtonColor: '#a88b4a' });
+          }
+        });
+      };
+
+      // --- INGREDIENT ACTIONS ---
+      const handleAddIngredient = () => {
+        const supplierOptions = suppliers.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
+        Swal.fire({
+          title: 'Add New Ingredient',
+          html: `
+            <div style="text-align:left; font-size:0.85rem; display:flex; flex-direction:column; gap:8px;">
+              <label style="font-weight:600;">Ingredient Name</label>
+              <input id="swal-ing-name" class="swal2-input" style="margin:0;" placeholder="e.g. Vanilla Syrup">
+              <label style="font-weight:600;">Initial Stock</label>
+              <input id="swal-ing-stock" type="number" step="0.1" class="swal2-input" style="margin:0;" placeholder="10">
+              <label style="font-weight:600;">Reorder Threshold</label>
+              <input id="swal-ing-reorder" type="number" step="0.1" class="swal2-input" style="margin:0;" placeholder="3">
+              <label style="font-weight:600;">Unit of Measurement</label>
+              <select id="swal-ing-unit" class="swal2-select" style="margin:0;">
+                <option value="kg">kg</option>
+                <option value="L">L</option>
+                <option value="g">g</option>
+                <option value="pcs">pcs</option>
+              </select>
+              <label style="font-weight:600;">Cost per Unit (₱)</label>
+              <input id="swal-ing-cost" type="number" step="1" class="swal2-input" style="margin:0;" placeholder="150">
+              <label style="font-weight:600;">Supplier</label>
+              <select id="swal-ing-supplier" class="swal2-select" style="margin:0;">
+                ${supplierOptions}
+              </select>
+            </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: 'Add Ingredient',
+          confirmButtonColor: '#a88b4a',
+          preConfirm: () => {
+            const name = document.getElementById("swal-ing-name").value.trim();
+            const stock = parseFloat(document.getElementById("swal-ing-stock").value);
+            const reorder = parseFloat(document.getElementById("swal-ing-reorder").value);
+            const unit = document.getElementById("swal-ing-unit").value;
+            const cost = parseFloat(document.getElementById("swal-ing-cost").value);
+            const supplier = document.getElementById("swal-ing-supplier").value;
+
+            if (!name || isNaN(stock) || isNaN(reorder) || isNaN(cost)) {
+              Swal.showValidationMessage("Please fill in all fields with valid values");
+              return false;
+            }
+            return { name, stock, reorder, unit, cost, supplier };
+          }
+        }).then(res => {
+          if (!res.isConfirmed) return;
+          const newIng = {
+            id: `ING-00${ingredients.length + 1}`,
+            ...res.value
+          };
+          setIngredients(prev => [...prev, newIng]);
+          addLog("Initial", `Added new ingredient item: ${newIng.name}`, `+${newIng.stock} ${newIng.unit}`);
+          Swal.fire({ icon: 'success', title: 'Ingredient Added', text: `${newIng.name} created.`, confirmButtonColor: '#a88b4a' });
+        });
+      };
+
+      const handleEditIngredient = (ing) => {
+        Swal.fire({
+          title: `Edit ${ing.name}`,
+          html: `
+            <div style="text-align:left; font-size:0.85rem; display:flex; flex-direction:column; gap:8px;">
+              <label style="font-weight:600;">Current Stock (${ing.unit})</label>
+              <input id="swal-edit-stock" type="number" step="0.1" class="swal2-input" style="margin:0;" value="${ing.stock}">
+              <label style="font-weight:600;">Reorder Level (${ing.unit})</label>
+              <input id="swal-edit-reorder" type="number" step="0.1" class="swal2-input" style="margin:0;" value="${ing.reorder}">
+              <label style="font-weight:600;">Unit Cost (₱)</label>
+              <input id="swal-edit-cost" type="number" step="1" class="swal2-input" style="margin:0;" value="${ing.cost}">
+            </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: 'Save Changes',
+          confirmButtonColor: '#a88b4a',
+          preConfirm: () => {
+            const stock = parseFloat(document.getElementById("swal-edit-stock").value);
+            const reorder = parseFloat(document.getElementById("swal-edit-reorder").value);
+            const cost = parseFloat(document.getElementById("swal-edit-cost").value);
+
+            if (isNaN(stock) || isNaN(reorder) || isNaN(cost)) {
+              Swal.showValidationMessage("Please enter valid numbers");
+              return false;
+            }
+            return { stock, reorder, cost };
+          }
+        }).then(res => {
+          if (!res.isConfirmed) return;
+          setIngredients(prev => prev.map(i => i.id === ing.id ? { ...i, ...res.value } : i));
+          addLog("Adjustment", `Updated stock parameters for ${ing.name}`, `Set to ${res.value.stock} ${ing.unit}`);
+          Swal.fire({ icon: 'success', title: 'Updated', text: `${ing.name} updated.`, confirmButtonColor: '#a88b4a' });
+        });
+      };
+
+      const handleDeleteIngredient = (ingId) => {
+        const ing = ingredients.find(i => i.id === ingId);
+        if (!ing) return;
+        Swal.fire({
+          title: 'Delete Ingredient?',
+          text: `Are you sure you want to remove ${ing.name}?`,
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#C62828',
+          confirmButtonText: 'Yes, delete'
+        }).then(res => {
+          if (res.isConfirmed) {
+            setIngredients(prev => prev.filter(i => i.id !== ingId));
+            addLog("Adjustment", `Removed ingredient ${ing.name}`, "—");
+            Swal.fire({ icon: 'success', title: 'Deleted', text: 'Ingredient removed.', confirmButtonColor: '#a88b4a' });
+          }
+        });
+      };
+
+      // --- ORDER QUEUE ACTIONS ---
+      const handleAddOrder = () => {
+        const productOptions = recipes.map(r => `<option value="${r.product}">${r.product}</option>`).join("");
+        Swal.fire({
+          title: 'Add Test Customer Order',
+          html: `
+            <div style="text-align:left; font-size:0.85rem; display:flex; flex-direction:column; gap:8px;">
+              <label style="font-weight:600;">Customer Name</label>
+              <input id="swal-ord-cust" class="swal2-input" style="margin:0;" placeholder="e.g. Carla Ramos">
+              <label style="font-weight:600;">Product Item</label>
+              <select id="swal-ord-prod" class="swal2-select" style="margin:0;">
+                ${productOptions}
+              </select>
+              <label style="font-weight:600;">Quantity</label>
+              <input id="swal-ord-qty" type="number" min="1" class="swal2-input" style="margin:0;" value="1">
+            </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: 'Add to Queue',
+          confirmButtonColor: '#a88b4a',
+          preConfirm: () => {
+            const customer = document.getElementById("swal-ord-cust").value.trim();
+            const item = document.getElementById("swal-ord-prod").value;
+            const qty = parseInt(document.getElementById("swal-ord-qty").value);
+
+            if (!customer || !item || isNaN(qty) || qty <= 0) {
+              Swal.showValidationMessage("Please fill in valid customer details");
+              return false;
+            }
+            return { customer, item, qty };
+          }
+        }).then(res => {
+          if (!res.isConfirmed) return;
+          const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const newOrd = {
+            id: `ORD-${Date.now().toString().slice(-4)}`,
+            ...res.value,
+            status: "queued",
+            time: timeStr
+          };
+          setOrders(prev => [newOrd, ...prev]);
+          Swal.fire({ icon: 'success', title: 'Order Added', text: `Order #${newOrd.id} added to queue.`, confirmButtonColor: '#a88b4a' });
+        });
+      };
+
+      const handleCancelOrder = (orderId) => {
+        setOrders(prev => prev.filter(o => o.id !== orderId));
+        Swal.fire({ icon: 'success', title: 'Order Cancelled', text: `Order #${orderId} removed from queue.`, confirmButtonColor: '#a88b4a' });
+      };
+
+      // --- RECIPE ACTIONS ---
+      const handleAddRecipe = () => {
+        const ingCheckboxList = ingredients.map(ing => `
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <label style="font-size:0.8rem;"><input type="checkbox" class="swal-rec-check" value="${ing.id}" data-name="${ing.name}" data-unit="${ing.unit}"> ${ing.name}</label>
+            <input type="number" step="0.001" class="swal-rec-qty" placeholder="Qty (${ing.unit})" style="width:90px; padding:4px; font-size:0.8rem;">
+          </div>
+        `).join("");
+
+        Swal.fire({
+          title: 'Create New Recipe',
+          html: `
+            <div style="text-align:left; font-size:0.85rem; max-height:340px; overflow-y:auto;">
+              <label style="font-weight:600; display:block; margin-bottom:4px;">Product Name</label>
+              <input id="swal-rec-name" class="swal2-input" style="margin-bottom:12px;" placeholder="e.g. Ivatan Mocha Brew">
+              <label style="font-weight:600; display:block; margin-bottom:8px;">Select Required Ingredients:</label>
+              ${ingCheckboxList}
+            </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: 'Create Recipe',
+          confirmButtonColor: '#a88b4a',
+          preConfirm: () => {
+            const product = document.getElementById("swal-rec-name").value.trim();
+            if (!product) { Swal.showValidationMessage("Product name is required"); return false; }
+
+            const checks = document.querySelectorAll(".swal-rec-check:checked");
+            if (checks.length === 0) { Swal.showValidationMessage("Select at least 1 ingredient"); return false; }
+
+            const recIngredients = [];
+            for (let chk of checks) {
+              const qtyInput = chk.parentElement.nextElementSibling;
+              const qtyVal = parseFloat(qtyInput.value);
+              if (isNaN(qtyVal) || qtyVal <= 0) {
+                Swal.showValidationMessage(`Enter valid quantity for ${chk.getAttribute("data-name")}`);
+                return false;
+              }
+              recIngredients.push({
+                ingId: chk.value,
+                name: chk.getAttribute("data-name"),
+                qty: qtyVal,
+                unit: chk.getAttribute("data-unit")
+              });
+            }
+            return { product, ingredients: recIngredients };
+          }
+        }).then(res => {
+          if (!res.isConfirmed) return;
+          const newRec = {
+            id: `REC-0${recipes.length + 1}`,
+            ...res.value
+          };
+          setRecipes(prev => [...prev, newRec]);
+          Swal.fire({ icon: 'success', title: 'Recipe Created', text: `Recipe for ${newRec.product} added.`, confirmButtonColor: '#a88b4a' });
+        });
+      };
+
+      const handleDeleteRecipe = (recId) => {
+        setRecipes(prev => prev.filter(r => r.id !== recId));
+        Swal.fire({ icon: 'success', title: 'Recipe Deleted', text: 'Recipe mapping removed.', confirmButtonColor: '#a88b4a' });
+      };
+
+      // --- SUPPLIER ACTIONS ---
+      const handleAddSupplier = () => {
+        Swal.fire({
+          title: 'Register New Supplier',
+          html: `
+            <div style="text-align:left; font-size:0.85rem; display:flex; flex-direction:column; gap:8px;">
+              <label style="font-weight:600;">Supplier Name</label>
+              <input id="swal-sup-name" class="swal2-input" style="margin:0;" placeholder="e.g. Batanes Milk Coop">
+              <label style="font-weight:600;">Location / Contact Person</label>
+              <input id="swal-sup-contact" class="swal2-input" style="margin:0;" placeholder="e.g. Mahatao, Batanes">
+              <label style="font-weight:600;">Phone</label>
+              <input id="swal-sup-phone" class="swal2-input" style="margin:0;" placeholder="0917-888-9999">
+              <label style="font-weight:600;">Lead Time</label>
+              <input id="swal-sup-lead" class="swal2-input" style="margin:0;" placeholder="e.g. 2 Days">
+            </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: 'Register Supplier',
+          confirmButtonColor: '#a88b4a',
+          preConfirm: () => {
+            const name = document.getElementById("swal-sup-name").value.trim();
+            const contact = document.getElementById("swal-sup-contact").value.trim();
+            const phone = document.getElementById("swal-sup-phone").value.trim();
+            const leadTime = document.getElementById("swal-sup-lead").value.trim();
+
+            if (!name || !contact || !phone || !leadTime) {
+              Swal.showValidationMessage("Please fill in all supplier fields");
+              return false;
+            }
+            return { name, contact, phone, leadTime };
+          }
+        }).then(res => {
+          if (!res.isConfirmed) return;
+          const newSup = {
+            id: `SUP-0${suppliers.length + 1}`,
+            ...res.value
+          };
+          setSuppliers(prev => [...prev, newSup]);
+          Swal.fire({ icon: 'success', title: 'Supplier Registered', text: `${newSup.name} added.`, confirmButtonColor: '#a88b4a' });
+        });
+      };
+
+      const handleDeleteSupplier = (supId) => {
+        setSuppliers(prev => prev.filter(s => s.id !== supId));
+        Swal.fire({ icon: 'success', title: 'Supplier Removed', text: 'Supplier deleted.', confirmButtonColor: '#a88b4a' });
+      };
+
+      // --- LOG ACTIONS ---
+      const handleClearLogs = () => {
+        Swal.fire({
+          title: 'Clear Movements Log?',
+          text: 'This will reset stock movement history.',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#C62828',
+          confirmButtonText: 'Clear Logs'
+        }).then(res => {
+          if (res.isConfirmed) {
+            setLogs([{ id: "LOG-01", time: "10:00 AM", type: "Initial", desc: "System initialized with Ivatan stock engine", qty: "—" }]);
+            Swal.fire({ icon: 'success', title: 'Logs Cleared', confirmButtonColor: '#a88b4a' });
+          }
+        });
+      };
+
+      return (
+        <div className="app-container">
+          {/* Sidebar */}
+          <aside className="sidebar">
+            <div className="sidebar-header">
+              <div className="sidebar-logo">
+                <i className="fas fa-mug-hot"></i> Café no Basco
+              </div>
+              <div className="sidebar-sub">Ivatan Stock & Inventory Workspace</div>
+            </div>
+
+            <nav className="sidebar-nav">
+              <button className={`nav-item ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => setActiveTab('dashboard')}>
+                <i className="fas fa-chart-pie"></i> Dashboard
+              </button>
+              <button className={`nav-item ${activeTab === 'queue' ? 'active' : ''}`} onClick={() => setActiveTab('queue')}>
+                <i className="fas fa-list-check"></i> Order Queue {queuedOrdersCount > 0 && <span className="nav-badge">{queuedOrdersCount}</span>}
+              </button>
+              <button className={`nav-item ${activeTab === 'ingredients' ? 'active' : ''}`} onClick={() => setActiveTab('ingredients')}>
+                <i className="fas fa-cubes"></i> Ingredients & Stock {lowStockCount > 0 && <span className="nav-badge" style={{background:'#C62828', color:'#fff'}}>{lowStockCount}</span>}
+              </button>
+              <button className={`nav-item ${activeTab === 'recipes' ? 'active' : ''}`} onClick={() => setActiveTab('recipes')}>
+                <i className="fas fa-book-open"></i> Recipes
+              </button>
+              <button className={`nav-item ${activeTab === 'pos' ? 'active' : ''}`} onClick={() => setActiveTab('pos')}>
+                <i className="fas fa-file-invoice"></i> Purchase Orders {openPOsCount > 0 && <span className="nav-badge">{openPOsCount}</span>}
+              </button>
+              <button className={`nav-item ${activeTab === 'suppliers' ? 'active' : ''}`} onClick={() => setActiveTab('suppliers')}>
+                <i className="fas fa-truck"></i> Suppliers
+              </button>
+              <button className={`nav-item ${activeTab === 'logs' ? 'active' : ''}`} onClick={() => setActiveTab('logs')}>
+                <i className="fas fa-history"></i> Stock Log
+              </button>
+            </nav>
+
+            <div className="sidebar-footer">
+              <div className="user-pill">
+                <div className="avatar-circle">INV</div>
+                <div>
+                  <div style={{fontSize:'0.82rem', fontWeight:600}}>Stock Manager</div>
+                  <div style={{fontSize:'0.7rem', color:'#a39b90'}}>Batanes Branch</div>
+                </div>
+              </div>
+              <a href="admin.html" className="exit-link" title="Return to Admin"><i className="fas fa-sign-out-alt"></i></a>
+            </div>
+          </aside>
+
+          {/* Main Wrapper */}
+          <main className="main-wrapper">
+            <div className="stacked-stone-divider"></div>
+
+            {/* Topbar */}
+            <header className="topbar">
+              <div>
+                <div className="workspace-tag">● BATANES INVENTORY SYSTEM</div>
+                <h1>{activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}</h1>
+              </div>
+
+              <div className="topbar-actions">
+                <div className="pill-container">
+                  <i className="far fa-calendar-alt" style={{color:'var(--accent)'}}></i>
+                  <span>Thu, Aug 6, 2026</span>
+                </div>
+              </div>
+            </header>
+
+            {/* Content Area */}
+            <div className="content-area">
+
+              {/* KPIs (Always visible for quick insight) */}
+              <div className="kpi-grid">
+                <div className="kpi-card">
+                  <div className="kpi-label">Active Order Queue</div>
+                  <div className="kpi-value"><i className="fas fa-fire" style={{color:'var(--accent)'}}></i> {queuedOrdersCount}</div>
+                  <div className="kpi-sub">Orders pending preparation</div>
+                </div>
+                <div className="kpi-card">
+                  <div className="kpi-label">Low Stock Items</div>
+                  <div className="kpi-value" style={{color: lowStockCount > 0 ? 'var(--status-danger-text)' : 'inherit'}}>
+                    <i className="fas fa-triangle-exclamation" style={{color: lowStockCount > 0 ? 'var(--status-danger-text)' : 'var(--accent)'}}></i> {lowStockCount}
+                  </div>
+                  <div className="kpi-sub">Ingredients at/below reorder level</div>
+                </div>
+                <div className="kpi-card">
+                  <div className="kpi-label">Total Stock Value</div>
+                  <div className="kpi-value">₱{stockValue.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+                  <div className="kpi-sub">Live valuation across {ingredients.length} items</div>
+                </div>
+                <div className="kpi-card">
+                  <div className="kpi-label">Open Purchase Orders</div>
+                  <div className="kpi-value"><i className="fas fa-file-signature" style={{color:'var(--accent)'}}></i> {openPOsCount}</div>
+                  <div className="kpi-sub">Awaiting supplier delivery</div>
+                </div>
+                <div className="kpi-card">
+                  <div className="kpi-label">Recipe Coverage</div>
+                  <div className="kpi-value" style={{color:'var(--status-success-text)'}}><i className="fas fa-shield-check"></i> 100%</div>
+                  <div className="kpi-sub">All menu products fully mapped</div>
+                </div>
+              </div>
+
+              {/* TAB: DASHBOARD */}
+              {activeTab === 'dashboard' && (
+                <div>
+                  <div style={{display:'grid', gridTemplateColumns:'2fr 1fr', gap:'24px'}}>
+                    {/* Live Wind Dial Gauge Overview */}
+                    <div className="card">
+                      <div className="card-header">
+                        <div className="card-title"><i className="fas fa-wind"></i> Live Stock Wind Dial Gauges</div>
+                        <span style={{fontSize:'0.78rem', color:'var(--text-muted)'}}>Batanes circular level indicators</span>
+                      </div>
+                      <div style={{display:'grid', gridTemplateColumns:'repeat(3, 1fr)', gap:'20px'}}>
+                        {ingredients.map(ing => {
+                          const pct = (ing.stock / (ing.reorder * 3)) * 100;
+                          return (
+                            <div key={ing.id} style={{background:'var(--bg-card-subtle)', padding:'16px', borderRadius:'12px', textAlign:'center', border:'1px solid var(--border-light)'}}>
+                              <WindDial percentage={pct} />
+                              <div style={{fontWeight:700, fontSize:'0.9rem', marginTop:'8px'}}>{ing.name}</div>
+                              <div className="mono" style={{fontSize:'0.8rem', color:'var(--text-muted)', marginTop:'2px'}}>{ing.stock.toFixed(2)} / {(ing.reorder * 3).toFixed(1)} {ing.unit}</div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Quick Queue Summary */}
+                    <div className="card">
+                      <div className="card-header">
+                        <div className="card-title"><i className="fas fa-clock"></i> Active Order Queue</div>
+                      </div>
+                      {orders.filter(o => o.status !== 'served').length === 0 ? (
+                        <div className="empty-state"><i className="fas fa-check-circle"></i>All orders served!</div>
+                      ) : (
+                        <div style={{display:'flex', flexDirection:'column', gap:'10px'}}>
+                          {orders.filter(o => o.status !== 'served').map(o => {
+                            const check = checkOrderStock(o);
+                            return (
+                              <div key={o.id} style={{padding:'12px', background:'var(--bg-card-subtle)', borderRadius:'8px', border:'1px solid var(--border-light)', display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+                                <div>
+                                  <div style={{fontWeight:700, fontSize:'0.85rem'}}>{o.item} (x{o.qty})</div>
+                                  <div style={{fontSize:'0.75rem', color:'var(--text-muted)'}}>{o.customer} · {o.time}</div>
+                                  {!check.possible && <div style={{fontSize:'0.72rem', color:'var(--status-danger-text)', fontWeight:700}}>Short: {check.missing}</div>}
+                                </div>
+                                <div>
+                                  {o.status === 'queued' && (
+                                    <button className="btn btn-solid" style={{fontSize:'0.75rem', padding:'4px 10px'}} disabled={!check.possible} onClick={() => handleStartPreparing(o)}>
+                                      Start
+                                    </button>
+                                  )}
+                                  {o.status === 'preparing' && <span className="badge badge-preparing">Preparing</span>}
+                                  {o.status === 'ready' && <span className="badge badge-success">Ready</span>}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB: ORDER QUEUE */}
+              {activeTab === 'queue' && (
+                <div className="card">
+                  <div className="card-header">
+                    <div className="card-title"><i className="fas fa-list-check"></i> Live Order Processing Queue</div>
+                    <button className="btn btn-solid" onClick={handleAddOrder}>
+                      <i className="fas fa-plus"></i> Add Test Order
+                    </button>
+                  </div>
+
+                  <div className="table-responsive">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>ORDER ID</th>
+                          <th>CUSTOMER</th>
+                          <th>PRODUCT ITEM</th>
+                          <th>QTY</th>
+                          <th>STOCK CHECK</th>
+                          <th>STATUS</th>
+                          <th style={{textAlign:'right'}}>ACTIONS</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {orders.map(o => {
+                          const check = checkOrderStock(o);
+                          return (
+                            <tr key={o.id}>
+                              <td className="mono">{o.id}</td>
+                              <td style={{fontWeight:600}}>{o.customer}</td>
+                              <td>{o.item}</td>
+                              <td className="mono">{o.qty}</td>
+                              <td>
+                                {check.possible ? (
+                                  <span className="badge badge-success"><i className="fas fa-check"></i> Sufficient</span>
+                                ) : (
+                                  <span className="badge badge-danger"><i className="fas fa-xmark"></i> Short: {check.missing}</span>
+                                )}
+                              </td>
+                              <td>
+                                <span className={`badge badge-${o.status === 'queued' ? 'pending' : (o.status === 'preparing' ? 'preparing' : 'success')}`}>
+                                  {o.status.toUpperCase()}
+                                </span>
+                              </td>
+                              <td style={{textAlign:'right'}}>
+                                {o.status === 'queued' && (
+                                  <button className="btn btn-solid" disabled={!check.possible} onClick={() => handleStartPreparing(o)}>
+                                    Start Preparing
+                                  </button>
+                                )}
+                                {o.status === 'preparing' && (
+                                  <button className="btn" onClick={() => handleAdvanceOrder(o.id, 'ready')}>
+                                    Mark Ready
+                                  </button>
+                                )}
+                                {o.status === 'ready' && (
+                                  <button className="btn btn-solid" onClick={() => handleAdvanceOrder(o.id, 'served')}>
+                                    Serve Customer
+                                  </button>
+                                )}
+                                {o.status === 'served' && (
+                                  <span style={{fontSize:'0.78rem', color:'var(--text-muted)'}}>Completed</span>
+                                )}
+                                <button className="btn btn-danger" style={{marginLeft:'8px', padding:'4px 8px', fontSize:'0.75rem'}} onClick={() => handleCancelOrder(o.id)} title="Cancel Order">
+                                  <i className="fas fa-trash-alt"></i>
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB: INGREDIENTS & STOCK */}
+              {activeTab === 'ingredients' && (
+                <div className="card">
+                  <div className="card-header">
+                    <div className="card-title"><i className="fas fa-cubes"></i> Ingredients & Live Stock Levels</div>
+                    <button className="btn btn-solid" onClick={handleAddIngredient}>
+                      <i className="fas fa-plus"></i> Add Ingredient
+                    </button>
+                  </div>
+
+                  <div className="table-responsive">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>WIND DIAL</th>
+                          <th>INGREDIENT NAME</th>
+                          <th>CURRENT STOCK</th>
+                          <th>REORDER LEVEL</th>
+                          <th>UNIT COST</th>
+                          <th>SUPPLIER</th>
+                          <th style={{textAlign:'right'}}>ACTIONS</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {ingredients.map(ing => {
+                          const pct = (ing.stock / (ing.reorder * 3)) * 100;
+                          const isLow = ing.stock <= ing.reorder;
+                          return (
+                            <tr key={ing.id}>
+                              <td><WindDial percentage={pct} /></td>
+                              <td style={{fontWeight:700}}>{ing.name}</td>
+                              <td className="mono" style={{fontWeight:700, color: isLow ? 'var(--status-danger-text)' : 'inherit'}}>
+                                {ing.stock.toFixed(2)} {ing.unit}
+                              </td>
+                              <td className="mono">{ing.reorder.toFixed(1)} {ing.unit}</td>
+                              <td className="mono">₱{ing.cost.toFixed(2)}</td>
+                              <td>{ing.supplier}</td>
+                              <td style={{textAlign:'right', display:'flex', gap:'6px', justifyContent:'flex-end'}}>
+                                <button className="btn" onClick={() => handleEditIngredient(ing)} title="Edit Ingredient">
+                                  <i className="fas fa-pen"></i>
+                                </button>
+                                {isLow ? (
+                                  <button className="btn btn-danger" onClick={() => handleCreatePO(ing)}>
+                                    <i className="fas fa-plus"></i> Create PO
+                                  </button>
+                                ) : (
+                                  <button className="btn" onClick={() => handleCreatePO(ing)}>
+                                    Reorder
+                                  </button>
+                                )}
+                                <button className="btn btn-danger" onClick={() => handleDeleteIngredient(ing.id)} title="Delete Ingredient">
+                                  <i className="fas fa-trash-alt"></i>
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB: RECIPES */}
+              {activeTab === 'recipes' && (
+                <div className="card">
+                  <div className="card-header">
+                    <div className="card-title"><i className="fas fa-book-open"></i> Product Recipe Mapping</div>
+                    <button className="btn btn-solid" onClick={handleAddRecipe}>
+                      <i className="fas fa-plus"></i> Create Recipe
+                    </button>
+                  </div>
+
+                  <div style={{display:'grid', gridTemplateColumns:'repeat(2, 1fr)', gap:'20px'}}>
+                    {recipes.map(rec => (
+                      <div key={rec.id} style={{background:'var(--bg-card-subtle)', padding:'20px', borderRadius:'12px', border:'1px solid var(--border-light)', position:'relative'}}>
+                        <button className="btn btn-danger" style={{position:'absolute', right:'16px', top:'16px', padding:'4px 8px', fontSize:'0.75rem'}} onClick={() => handleDeleteRecipe(rec.id)} title="Delete Recipe">
+                          <i className="fas fa-trash-alt"></i>
+                        </button>
+                        <div style={{fontWeight:700, fontSize:'1.05rem', marginBottom:'12px', color:'var(--accent-dark)'}}>
+                          <i className="fas fa-mug-hot"></i> {rec.product}
+                        </div>
+                        <div style={{fontSize:'0.82rem', fontWeight:600, color:'var(--text-muted)', marginBottom:'8px'}}>Consumes per serving:</div>
+                        <div style={{display:'flex', flexDirection:'column', gap:'6px'}}>
+                          {rec.ingredients.map(i => (
+                            <div key={i.ingId} style={{display:'flex', justifyContent:'space-between', padding:'6px 10px', background:'#ffffff', borderRadius:'6px', border:'1px solid var(--border-light)', fontSize:'0.8rem'}}>
+                              <span>{i.name}</span>
+                              <span className="mono" style={{fontWeight:700}}>{i.qty} {i.unit}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB: PURCHASE ORDERS */}
+              {activeTab === 'pos' && (
+                <div className="card">
+                  <div className="card-header">
+                    <div className="card-title"><i className="fas fa-file-invoice"></i> Purchase Orders</div>
+                  </div>
+
+                  {pos.length === 0 ? (
+                    <div className="empty-state">
+                      <i className="fas fa-folder-open"></i> No purchase orders created yet.
+                    </div>
+                  ) : (
+                    <div className="table-responsive">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>PO ID</th>
+                            <th>DATE</th>
+                            <th>INGREDIENT</th>
+                            <th>SUPPLIER</th>
+                            <th>QTY</th>
+                            <th>TOTAL COST</th>
+                            <th>STATUS</th>
+                            <th style={{textAlign:'right'}}>ACTIONS</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {pos.map(p => (
+                            <tr key={p.id}>
+                              <td className="mono">{p.id}</td>
+                              <td>{p.date}</td>
+                              <td style={{fontWeight:700}}>{p.ingName}</td>
+                              <td>{p.supplier}</td>
+                              <td className="mono">{p.qty} {p.unit}</td>
+                              <td className="mono">₱{p.totalCost.toLocaleString('en-US', {minimumFractionDigits:2})}</td>
+                              <td>
+                                <span className={`badge badge-${p.status === 'Pending' ? 'pending' : 'success'}`}>
+                                  {p.status}
+                                </span>
+                              </td>
+                              <td style={{textAlign:'right'}}>
+                                {p.status === 'Pending' && (
+                                  <button className="btn btn-solid" onClick={() => handleReceivePO(p)}>
+                                    Mark Received
+                                  </button>
+                                )}
+                                {p.status === 'Received' && (
+                                  <span style={{fontSize:'0.78rem', color:'var(--text-muted)'}}>Restocked</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TAB: SUPPLIERS */}
+              {activeTab === 'suppliers' && (
+                <div className="card">
+                  <div className="card-header">
+                    <div className="card-title"><i className="fas fa-truck"></i> Registered Suppliers</div>
+                    <button className="btn btn-solid" onClick={handleAddSupplier}>
+                      <i className="fas fa-plus"></i> Add Supplier
+                    </button>
+                  </div>
+
+                  <div className="table-responsive">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>SUPPLIER ID</th>
+                          <th>SUPPLIER NAME</th>
+                          <th>LOCATION / CONTACT</th>
+                          <th>PHONE</th>
+                          <th>LEAD TIME</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {suppliers.map(s => (
+                          <tr key={s.id}>
+                            <td className="mono">{s.id}</td>
+                            <td style={{fontWeight:700}}>{s.name}</td>
+                            <td>{s.contact}</td>
+                            <td className="mono">{s.phone}</td>
+                            <td>{s.leadTime}</td>
+                            <td style={{textAlign:'right'}}>
+                              <button className="btn btn-danger" style={{padding:'4px 8px', fontSize:'0.75rem'}} onClick={() => handleDeleteSupplier(s.id)} title="Delete Supplier">
+                                <i className="fas fa-trash-alt"></i>
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB: STOCK LOG */}
+              {activeTab === 'logs' && (
+                <div className="card">
+                  <div className="card-header">
+                    <div className="card-title"><i className="fas fa-history"></i> Real-time Stock Movements Log</div>
+                    <button className="btn btn-danger" onClick={handleClearLogs}>
+                      <i className="fas fa-trash-alt"></i> Clear Logs
+                    </button>
+                  </div>
+
+                  <div className="table-responsive">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>LOG ID</th>
+                          <th>TIMESTAMP</th>
+                          <th>MOVEMENT TYPE</th>
+                          <th>DESCRIPTION</th>
+                          <th>QUANTITY CHANGE</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {logs.map(l => (
+                          <tr key={l.id}>
+                            <td className="mono">{l.id}</td>
+                            <td>{l.time}</td>
+                            <td>
+                              <span className={`badge badge-${l.type.includes('Deduction') ? 'danger' : (l.type.includes('Delivery') ? 'success' : 'pending')}`}>
+                                {l.type}
+                              </span>
+                            </td>
+                            <td>{l.desc}</td>
+                            <td className="mono" style={{fontWeight:700}}>{l.qty}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

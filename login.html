@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Cafe no Basko</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+  <link rel="icon" href="static/images/logo.jpg">
+</head>
+
+<body>
+
+  <div id="header-placeholder"></div>
+
+  <main>
+    <section class="section">
+      <div class="wrap">
+        <div class="auth-shell">
+          <h1>Welcome Back</h1>
+          <p class="subtext">Sign in to order ahead, manage details, and track your orders.</p>
+
+          <!-- Quick Demo Accounts Helper -->
+          <div class="demo-accounts-box">
+            <div class="demo-title">⚡ Quick Sign-In (Demo Roles)</div>
+            <div class="demo-pills">
+              <button type="button" class="demo-pill" data-email="test@example.com" data-pass="password">👤
+                Customer</button>
+              <button type="button" class="demo-pill" data-email="cashier@cafe.com" data-pass="password123">☕
+                Cashier</button>
+              <button type="button" class="demo-pill" data-email="inventory@cafe.com" data-pass="invpassword">📦
+                Inventory</button>
+              <button type="button" class="demo-pill" data-email="hr@cafe.com" data-pass="hrpassword">👔 HR
+                Manager</button>
+              <button type="button" class="demo-pill" data-email="admin@cafe.com" data-pass="adminpassword">👑
+                Admin</button>
+            </div>
+          </div>
+
+
+
+          <!-- Inline Error Alert Box -->
+          <div id="login-error-alert" class="auth-error-alert" style="display:none;" role="alert">
+            <span aria-hidden="true">⚠️</span>
+            <span id="login-error-text">Email or password is incorrect.</span>
+          </div>
+
+          <form id="login-form" novalidate>
+            <div class="field">
+              <label for="login-email">Email Address</label>
+              <input type="email" id="login-email" name="email" autocomplete="email" placeholder="e.g. user@example.com"
+                required aria-required="true">
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <div class="password-wrapper">
+                <input type="password" id="login-password" name="password" autocomplete="current-password"
+                  placeholder="••••••••" required aria-required="true">
+                <button type="button" class="password-toggle-btn" id="toggle-password-btn" aria-label="Show password"
+                  title="Toggle password visibility">
+                  <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <button type="submit" id="submit-btn" class="btn btn-dark btn-block" style="border:none;">Sign In</button>
+          </form>
+          <div class="auth-foot">New here? <a href="register.html" id="register-link">Create an account</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="static/js/main.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const nextUrl = params.get("next") || "index.html";
+
+      // Bind register link to pass the 'next' parameter forward
+      const registerLink = document.getElementById("register-link");
+      if (registerLink && params.has("next")) {
+        registerLink.href = `register.html?next=${encodeURIComponent(nextUrl)}`;
+      }
+
+      // Password Visibility Toggle
+      const passwordInput = document.getElementById("login-password");
+      const togglePasswordBtn = document.getElementById("toggle-password-btn");
+      const eyeIcon = document.getElementById("eye-icon");
+
+      if (togglePasswordBtn && passwordInput) {
+        togglePasswordBtn.addEventListener("click", () => {
+          const isPassword = passwordInput.type === "password";
+          passwordInput.type = isPassword ? "text" : "password";
+          togglePasswordBtn.setAttribute("aria-label", isPassword ? "Hide password" : "Show password");
+          togglePasswordBtn.title = isPassword ? "Hide password" : "Show password";
+
+          if (isPassword) {
+            eyeIcon.innerHTML = `
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          `;
+          } else {
+            eyeIcon.innerHTML = `
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          `;
+          }
+        });
+      }
+
+      // Quick Demo Accounts Fill
+      const demoPills = document.querySelectorAll(".demo-pill");
+      const emailInput = document.getElementById("login-email");
+      const errorAlert = document.getElementById("login-error-alert");
+      const errorText = document.getElementById("login-error-text");
+
+      demoPills.forEach(pill => {
+        pill.addEventListener("click", () => {
+          const email = pill.getAttribute("data-email");
+          const pass = pill.getAttribute("data-pass");
+          if (emailInput) emailInput.value = email;
+          if (passwordInput) passwordInput.value = pass;
+          if (errorAlert) errorAlert.style.display = "none";
+
+          if (window.flashMessage) {
+            window.flashMessage(`Filled details for ${pill.textContent.trim()}`, "success");
+          }
+        });
+      });
+
+      // Form Submit Handling
+      const form = document.getElementById("login-form");
+      const submitBtn = document.getElementById("submit-btn");
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (errorAlert) errorAlert.style.display = "none";
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!email) {
+          if (errorText && errorAlert) {
+            errorText.textContent = "Please enter your email address.";
+            errorAlert.style.display = "flex";
+          }
+          emailInput.focus();
+          return;
+        }
+
+        if (!password) {
+          if (errorText && errorAlert) {
+            errorText.textContent = "Please enter your password.";
+            errorAlert.style.display = "flex";
+          }
+          passwordInput.focus();
+          return;
+        }
+
+        // Show submitting state on button
+        const origBtnText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `Signing In...`;
+
+        setTimeout(() => {
+          const result = window.loginUser(email, password);
+          if (result.success) {
+            const user = window.getCurrentUser();
+            if (window.flashMessage) {
+              window.flashMessage(`Welcome back, ${user ? user.name : 'Customer'}!`, "success");
+            }
+            setTimeout(() => {
+              if (user && (user.role === 'admin' || user.email === 'admin@cafe.com')) {
+                window.location.href = "admin.html";
+              } else if (user && (user.role === 'hr' || user.email === 'hr@cafe.com')) {
+                window.location.href = "hr-management.html";
+              } else if (user && (user.role === 'inventory' || user.email === 'inventory@cafe.com')) {
+                window.location.href = "inventory-management.html";
+              } else if (user && (user.role === 'cashier' || user.email === 'cashier@cafe.com')) {
+                window.location.href = "cashier.html";
+              } else {
+                window.location.href = nextUrl;
+              }
+            }, 300);
+          } else {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origBtnText;
+            if (errorText && errorAlert) {
+              errorText.textContent = result.message || "Email or password is incorrect.";
+              errorAlert.style.display = "flex";
+            }
+            if (window.flashMessage) {
+              window.flashMessage(result.message || "Login failed", "error");
+            }
+          }
+        }, 350);
+      });
+    });
+  </script>
+</body>
+
+</html>

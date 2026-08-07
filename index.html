@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cafe no Basko — Slow Coffee, Warm Mornings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/style.css">
+<link rel="icon" href="static/images/logo.jpg">
+</head>
+<body>
+
+<div id="header-placeholder"></div>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-row">
+      <div>
+        <span class="eyebrow">Neighborhood Coffee &amp; Pastry</span>
+        <h1>A quiet corner for your <em>coffee</em> ritual.</h1>
+        <p class="lead">Small-batch beans, baked goods made each morning, and a counter that remembers your order. Cafe no Basko is where the day slows down.</p>
+        <div class="hero-ctas">
+          <a href="menu.html" class="btn btn-dark">View the Menu</a>
+          <a href="#" id="hero-track-btn" class="btn btn-line">Track an Order</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="steam-container">
+          <div class="steam-line"></div>
+          <div class="steam-line"></div>
+          <div class="steam-line"></div>
+        </div>
+        <span class="steam-icon">&#9749;</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Seasonal Section -->
+  <section class="section seasonal-section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow" style="color:var(--khaki-deep);">Limited Time Offer</span>
+          <h2>Seasonal Specials</h2>
+        </div>
+        <span style="font-size: 0.9rem; color: var(--text-muted); font-style: italic;">Made with seasonal artisan ingredients</span>
+      </div>
+      <div class="product-grid" id="seasonal-products-grid">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <div class="divider-steam">&#9749;</div>
+
+  <section class="section" style="padding-top:0;">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Crowd Favorites</span>
+          <h2>What people keep ordering</h2>
+        </div>
+        <a href="menu.html" class="btn btn-line btn-small">See full menu</a>
+      </div>
+
+      <div class="product-grid" id="popular-products-grid">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <div class="divider-steam">&#9749;</div>
+
+  <section class="section" style="padding-top:0; padding-bottom: 80px;">
+    <div class="wrap" style="max-width:760px; text-align:center;">
+      <span class="eyebrow">Our Story</span>
+      <h2>Coffee, the unhurried way</h2>
+      <p style="color:var(--text-secondary); font-size:1.02rem;">Cafe no Basko started as a single counter and a handful of regulars. We still roast in small batches, pull every shot to order, and bake what we sell &mdash; nothing sits longer than a day. Come sit a while.</p>
+    </div>
+  </section>
+</main>
+
+<div id="footer-placeholder"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="static/js/main.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    // Bind Hero Track Order Button
+    const trackBtn = document.getElementById("hero-track-btn");
+    if (trackBtn) {
+      trackBtn.addEventListener("click", (e) => {
+        window.handleTrackOrderClick(e);
+      });
+    }
+
+    renderGrids();
+
+    // Listen for global wishlist events to re-render hearts if changed
+    window.addEventListener('favorites-updated', () => {
+      renderGrids();
+    });
+
+    function renderGrids() {
+      // 1. Render Seasonal specials
+      const seasonalItems = window.MENU.filter(item => item.is_seasonal === true);
+      const seasonalGrid = document.getElementById("seasonal-products-grid");
+      if (seasonalGrid) {
+        seasonalGrid.innerHTML = seasonalItems.map(item => {
+          const isFav = window.isFavorite(item.id);
+          return `
+            <article class="product-card seasonal-card">
+              <span class="seasonal-tag">Seasonal</span>
+              <button class="wishlist-btn ${isFav ? 'is-active' : ''}" data-id="${item.id}" aria-label="Add to favorites">♥</button>
+              <a class="card-link" href="product.html?id=${item.id}">
+                <div class="product-thumb"><img src="${item.image}" alt="${item.name}"></div>
+                <div class="product-body">
+                  <span class="product-cat">${item.category}</span>
+                  <h3 class="product-name">${item.name}</h3>
+                  <p class="product-desc">${item.description}</p>
+                  <span class="product-price">&#8369;${item.price.toFixed(2)}</span>
+                </div>
+              </a>
+            </article>
+          `;
+        }).join("");
+      }
+
+      // 2. Load and render popular items (IDs 1, 5, 6, 2)
+      const popularIds = [1, 5, 6, 2];
+      const popularItems = window.MENU.filter(item => popularIds.includes(item.id));
+      const popularGrid = document.getElementById("popular-products-grid");
+
+      if (popularGrid) {
+        popularGrid.innerHTML = popularItems.map(item => {
+          const isFav = window.isFavorite(item.id);
+          return `
+            <article class="product-card">
+              <button class="wishlist-btn ${isFav ? 'is-active' : ''}" data-id="${item.id}" aria-label="Add to favorites">♥</button>
+              <a class="card-link" href="product.html?id=${item.id}">
+                <div class="product-thumb"><img src="${item.image}" alt="${item.name}"></div>
+                <div class="product-body">
+                  <span class="product-cat">${item.category}</span>
+                  <h3 class="product-name">${item.name}</h3>
+                  <p class="product-desc">${item.description}</p>
+                  <span class="product-price">&#8369;${item.price.toFixed(2)}</span>
+                </div>
+              </a>
+            </article>
+          `;
+        }).join("");
+      }
+    }
+  });
+</script>
+</body>
+</html>

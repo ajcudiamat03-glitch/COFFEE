@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Application — Cafe No Basco</title>
+  <link rel="icon" href="static/images/logo.jpg">
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const position = urlParams.get('position');
+    let target = 'careers.html#Jobapplication';
+    if (position) {
+      target = 'careers.html?position=' + encodeURIComponent(position) + '#Jobapplication';
+    }
+    window.location.replace(target);
+  </script>
+</head>
+
+<body style="font-family: sans-serif; text-align: center; padding: 50px;">
+  <h2>Redirecting to Cafe No Basco Careers Application...</h2>
+  <p>If you are not redirected automatically, <a href="careers.html#apply">click here to apply</a>.</p>
+</body>
+
+</html>

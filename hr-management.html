@@ -1,0 +1,2962 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Café no Basco — Brew & Barkada HR Workspace</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            /* Warm Light Theme Palette */
+            --bg-main: #F7F4EF;
+            --bg-card: #FFFFFF;
+            --bg-card-subtle: #FAF8F5;
+            --sidebar-bg: linear-gradient(180deg, #1c1412 0%, #0d0807 100%);
+            --sidebar-nav-active: #c9a96e;
+            --accent: #a88b4a;
+            --accent-light: #f4ebe0;
+            --accent-border: #e8d5b7;
+            --border-light: #E5DFD5;
+            --text-primary: #1F1E1D;
+            --text-muted: #7A7369;
+            --text-dim: #A39B90;
+
+            /* Status Pastel Colors */
+            --status-pending-bg: #FFF3D6;
+            --status-pending-text: #946800;
+            --status-interview-bg: #E3F2FD;
+            --status-interview-text: #0D47A1;
+            --status-hired-bg: #E8F5E9;
+            --status-hired-text: #1B5E20;
+            --status-rejected-bg: #FFEBEE;
+            --status-rejected-text: #C62828;
+
+            --sidebar-width: 270px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ===== SIDEBAR (Dark Brown / Maroon Gradient) ===== */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--sidebar-bg);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            z-index: 200;
+            color: #ffffff;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #c9a96e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-sub {
+            font-size: 0.72rem;
+            color: #a39b90;
+            margin-top: 4px;
+            margin-left: 28px;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 12px;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            padding: 8px 12px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #7a7369;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            color: #a39b90;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: 'Inter', sans-serif;
+            border-radius: 8px;
+            margin-bottom: 2px;
+        }
+
+        .nav-item:hover {
+            background: rgba(201, 169, 110, 0.12);
+            color: #ffffff;
+        }
+
+        .nav-item.active {
+            background: #c9a96e;
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .nav-item.active i {
+            color: #000000;
+        }
+
+        .nav-item i {
+            width: 18px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: #ffffff;
+            color: #000000;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 12px;
+        }
+
+        .sidebar-footer {
+            padding: 16px 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .hr-user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #c9a96e;
+            color: #000000;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+
+        .user-name {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .user-role {
+            font-size: 0.7rem;
+            color: #a39b90;
+        }
+
+        .exit-btn {
+            color: #a39b90;
+            text-decoration: none;
+            font-size: 0.82rem;
+            padding: 6px 10px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .exit-btn:hover {
+            color: #f87171;
+            background: rgba(248, 113, 113, 0.1);
+        }
+
+        /* ===== MAIN WRAPPER ===== */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        /* ===== TOPBAR (Light Clean) ===== */
+        .topbar {
+            background: var(--bg-main);
+            padding: 24px 32px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .workspace-tag {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .topbar-title h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .topbar-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pill-container {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 24px;
+            padding: 6px 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .notif-bell-pill {
+            position: relative;
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s;
+        }
+
+        .notif-bell-pill:hover {
+            border-color: var(--accent);
+        }
+
+        .notif-badge-pill {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: #E53935;
+            color: #FFFFFF;
+            font-size: 0.65rem;
+            font-weight: 700;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== CONTENT AREA ===== */
+        .content-area {
+            padding: 8px 32px 32px;
+            flex: 1;
+        }
+
+        /* WORKFLOW BANNER (Light Cream Card with Left Gold Accent Bar) */
+        .workflow-banner {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--accent);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .banner-step-tag {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .banner-headline {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .banner-subtext {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .btn-outlined-pill {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-outlined-pill:hover {
+            background: var(--accent-light);
+            color: var(--text-primary);
+        }
+
+        .btn-solid-pill {
+            background: var(--accent);
+            border: 1px solid var(--accent);
+            color: #ffffff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-solid-pill:hover {
+            background: #8f7440;
+            border-color: #8f7440;
+        }
+
+        /* SECTION HEADER CARD */
+        .section-header-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 12px 12px 0 0;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .section-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-step-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .table-search-input {
+            background: var(--bg-card-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            padding: 6px 14px 6px 32px;
+            font-size: 0.8rem;
+            outline: none;
+            color: var(--text-primary);
+            width: 220px;
+            transition: all 0.2s;
+        }
+
+        .table-search-input:focus {
+            border-color: var(--accent);
+            width: 260px;
+        }
+
+        /* ===== TABLE CARD ===== */
+        .card-table {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+            overflow: hidden;
+            margin-bottom: 32px;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.83rem;
+            text-align: left;
+        }
+
+        th {
+            background: #FAF8F5;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-light);
+            white-space: nowrap;
+            vertical-align: middle;
+            height: 48px;
+        }
+
+        th:nth-child(1) {
+            width: 26%;
+        }
+
+        /* APPLICANT */
+        th:nth-child(2) {
+            width: 14%;
+        }
+
+        /* POSITION */
+        th:nth-child(3) {
+            width: 20%;
+        }
+
+        /* LOCATION */
+        th:nth-child(4) {
+            width: 10%;
+        }
+
+        /* APPLIED */
+        th:nth-child(5) {
+            width: 14%;
+        }
+
+        /* INTERVIEW */
+        th:nth-child(6) {
+            width: 12%;
+        }
+
+        /* ONBOARDING */
+        th:nth-child(7) {
+            width: 14%;
+        }
+
+        /* STATUS */
+        th:nth-child(8) {
+            width: 180px;
+            text-align: right;
+        }
+
+        /* ACTIONS */
+
+        td {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+            color: var(--text-primary);
+        }
+
+        tbody tr {
+            transition: background 0.15s;
+            height: 76px;
+        }
+
+        tbody tr:hover {
+            background: #FAF8F5;
+        }
+
+        /* CELL CONTENT */
+        .applicant-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .applicant-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .applicant-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+            line-height: 1.2;
+        }
+
+        .applicant-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            line-height: 1.2;
+        }
+
+        .col-location {
+            max-width: 220px;
+            line-height: 1.4;
+            color: var(--text-primary);
+            font-size: 0.82rem;
+        }
+
+        .badge-type {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: #EEE9E0;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-top: 4px;
+        }
+
+        /* STATUS PASTEL BADGES */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 28px;
+            padding: 0 12px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background: var(--status-pending-bg);
+            color: var(--status-pending-text);
+        }
+
+        .status-interview {
+            background: var(--status-interview-bg);
+            color: var(--status-interview-text);
+        }
+
+        .status-hired {
+            background: var(--status-hired-bg);
+            color: var(--status-hired-text);
+        }
+
+        .status-rejected {
+            background: var(--status-rejected-bg);
+            color: var(--status-rejected-text);
+        }
+
+        /* ACTIONS */
+        .tbl-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .btn-view-app {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-view-app:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-icon-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--border-light);
+            background: #FFFFFF;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+        }
+
+        .btn-icon-circle:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-icon-circle.danger:hover {
+            border-color: #E53935;
+            color: #E53935;
+            background: #FFEBEE;
+        }
+
+        /* TAB PANELS */
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 2.2rem;
+            color: var(--accent);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        /* Stat cards row */
+        .stat-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-card .stat-value i {
+            color: var(--accent);
+            font-size: 1.1rem;
+            margin-right: 6px;
+        }
+
+        /* ===== DROPDOWN BUTTON COMPONENT ===== */
+        .dropdown-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .btn-dropdown {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-dropdown:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-dropdown .caret-icon {
+            font-size: 0.7rem;
+            transition: transform 0.2s;
+            color: var(--text-muted);
+        }
+
+        .dropdown-wrapper.open .caret-icon {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            min-width: 220px;
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            z-index: 500;
+            padding: 6px;
+            animation: dropdownFade 0.15s ease;
+        }
+
+        @keyframes dropdownFade {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-wrapper.open .dropdown-menu {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: background 0.15s, color 0.15s;
+            cursor: pointer;
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg-card-subtle);
+            color: var(--accent);
+        }
+
+        .dropdown-item.active {
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .dropdown-item i {
+            width: 16px;
+            font-size: 0.85rem;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .dropdown-item:hover i,
+        .dropdown-item.active i {
+            color: var(--accent);
+        }
+
+        /* Sidebar Sub-Dropdown Items */
+        .sidebar-dropdown-menu {
+            padding-left: 14px;
+            margin-top: 2px;
+            margin-bottom: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .sidebar-dropdown-subitem {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            color: #a39b90;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            width: 100%;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .sidebar-dropdown-subitem:hover {
+            background: rgba(201, 169, 110, 0.15);
+            color: #ffffff;
+        }
+
+        .sidebar-dropdown-subitem.active {
+            color: #c9a96e;
+            font-weight: 600;
+        }
+
+        /* Position cards */
+        .position-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+            padding: 24px;
+        }
+
+        .position-card {
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 18px;
+            background: var(--bg-card-subtle);
+            transition: all 0.2s;
+        }
+
+        .position-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .position-card-title {
+            font-weight: 700;
+            font-size: 0.98rem;
+            margin-bottom: 4px;
+        }
+
+        .position-card-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .position-card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        /* ===== WORKFLOW KANBAN STYLES ===== */
+        .workflow-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 24px;
+            background: var(--bg-main);
+            min-height: calc(100vh - 300px);
+        }
+
+        .workflow-column {
+            display: flex;
+            flex-direction: column;
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+            min-height: 600px;
+        }
+
+        .workflow-column-header {
+            background: linear-gradient(135deg, #f4ebe0 0%, #faf8f5 100%);
+            padding: 16px;
+            border-bottom: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .workflow-column-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        .workflow-column-count {
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.75rem;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .workflow-column-subtitle {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .workflow-cards {
+            flex: 1;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .workflow-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 12px;
+            cursor: move;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+        }
+
+        .workflow-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .workflow-card.dragging {
+            opacity: 0.6;
+            transform: scale(0.95);
+        }
+
+        .workflow-card-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .workflow-card-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .workflow-card-position {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .workflow-card-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+        }
+
+        .workflow-card-meta i {
+            color: var(--accent);
+        }
+
+        .workflow-card-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .workflow-card-btn {
+            flex: 1;
+            padding: 4px 8px;
+            border: 1px solid var(--border-light);
+            background: #FFFFFF;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .workflow-card-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .workflow-empty {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dim);
+            text-align: center;
+            padding: 20px;
+        }
+
+        .workflow-empty i {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: block;
+            color: var(--accent);
+            opacity: 0.3;
+        }
+
+        .workflow-progress-bar {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .workflow-progress-content {
+            flex: 1;
+        }
+
+        .workflow-progress-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .workflow-progress-steps {
+            display: flex;
+            gap: 0;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .workflow-progress-step {
+            flex: 1;
+            background: #E5DFD5;
+            transition: background 0.3s;
+        }
+
+        .workflow-progress-step.active {
+            background: var(--accent);
+        }
+
+        .workflow-summary {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            padding: 20px 24px;
+        }
+
+        .workflow-summary-item {
+            text-align: center;
+        }
+
+        .workflow-summary-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .workflow-summary-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .drop-zone {
+            position: relative;
+        }
+
+        .drop-zone.active::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(169, 139, 74, 0.05);
+            border: 2px dashed var(--accent);
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        .stage-pending {
+            border-top: 3px solid #FFA726;
+        }
+
+        .stage-interview {
+            border-top: 3px solid #42A5F5;
+        }
+
+        .stage-requirements {
+            border-top: 3px solid #AB47BC;
+        }
+
+        .stage-contract {
+            border-top: 3px solid #29B6F6;
+        }
+
+        .stage-hired {
+            border-top: 3px solid #66BB6A;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(0);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR (Dark Maroon/Brown Theme) -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-mug-hot"></i> Café no Basco
+                </div>
+                <div class="sidebar-sub">Brew & Barkada HR Workspace</div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Applicants &amp; Hiring</div>
+
+                    <!-- Applicants dropdown -->
+                    <div class="dropdown-wrapper" id="applicant-dropdown-wrapper">
+                        <button class="nav-item" id="applicant-dropdown-btn"
+                            style="justify-content:space-between; width:100%;">
+                            <span><i class="fas fa-user-plus"></i> Applicants <span class="nav-badge"
+                                    id="badge-pending">1</span></span>
+                            <i class="fas fa-caret-down caret-icon"
+                                style="font-size:0.75rem; color:var(--text-muted);"></i>
+                        </button>
+                        <div class="sidebar-dropdown-menu" id="applicant-sub-menu" style="display:none;">
+                            <button class="sidebar-dropdown-subitem" data-tab="new-apps">
+                                <i class="fas fa-clipboard-list"></i> New Applicants
+                            </button>
+                            <button class="sidebar-dropdown-subitem" data-tab="interviews">
+                                <i class="fas fa-phone-alt"></i> Interviews
+                            </button>
+                            <button class="sidebar-dropdown-subitem" data-tab="requirements">
+                                <i class="fas fa-check-circle"></i> Requirements Review
+                            </button>
+                            <button class="sidebar-dropdown-subitem" data-tab="contact">
+                                <i class="fas fa-address-book"></i> Contact
+                            </button>
+                            <button class="sidebar-dropdown-subitem" data-tab="hiring">
+                                <i class="fas fa-handshake"></i> Hiring
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="nav-item" data-tab="positions">
+                        <i class="fas fa-briefcase"></i> Positions
+                    </button>
+                    <button class="nav-item" data-tab="contracts">
+                        <i class="fas fa-file-signature"></i> Contracts
+                    </button>
+
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Staff &amp; Operations</div>
+                    <button class="nav-item" data-tab="employees">
+                        <i class="fas fa-users"></i> Employees
+                    </button>
+                    <button class="nav-item" data-tab="lifecycle">
+                        <i class="fas fa-seedling"></i> Employee Lifecycle
+                    </button>
+                    <button class="nav-item" data-tab="attendance">
+                        <i class="fas fa-calendar-check"></i> Attendance
+                    </button>
+                    <button class="nav-item" data-tab="payroll">
+                        <i class="fas fa-coins"></i> Payroll
+                    </button>
+                    <button class="nav-item" data-tab="schedule">
+                        <i class="fas fa-clock"></i> Schedule
+                    </button>
+                    <button class="nav-item" data-tab="leave">
+                        <i class="fas fa-umbrella-beach"></i> Leave Management
+                    </button>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Analytics &amp; Records</div>
+                    <button class="nav-item" data-tab="reports">
+                        <i class="fas fa-chart-line"></i> Reports
+                    </button>
+                    <button class="nav-item" data-tab="archive">
+                        <i class="fas fa-box-archive"></i> Archive
+                    </button>
+                    <a class="nav-item" href="user-management.html" style="text-decoration:none;">
+                        <i class="fas fa-users-cog"></i> User Management
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="hr-user-info">
+                    <div class="user-avatar">HR</div>
+                    <div>
+                        <div class="user-name">HR Manager</div>
+                        <div class="user-role">Dasmariñas Branch</div>
+                    </div>
+                </div>
+                <a href="#" onclick="logout(); return false;" class="exit-btn" title="Log Out"><i
+                        class="fas fa-sign-out-alt"></i> Log Out</a>
+            </div>
+        </aside>
+
+
+        <main class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <div class="workspace-tag">● HR WORKSPACE</div>
+                    <div class="topbar-title">
+                        <h1 id="page-title">Applicants</h1>
+                    </div>
+                    <div class="topbar-subtitle" id="page-breadcrumb">Brew & Barkada HR Workspace / Applicants</div>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="pill-container">
+                        <i class="far fa-calendar-alt" style="color:var(--accent);"></i>
+                        <span id="current-date-pill">Thu, Aug 6</span>
+                    </div>
+
+                    <div class="notif-bell-pill" onclick="showNotifs()" title="Notifications">
+                        <i class="far fa-bell"></i>
+                        <span class="notif-badge-pill" id="notif-count">2</span>
+                    </div>
+
+                    <div class="pill-container">
+                        <div
+                            style="width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:700;">
+                            HR</div>
+                        <span style="font-weight:600;">HR Manager</span>
+                    </div>
+                </div>
+            </header>
+
+
+            <div class="content-area">
+
+
+                <div class="workflow-banner" id="workflow-banner">
+                    <div>
+                        <div class="banner-step-tag" id="banner-step-tag">APPLICANT WORKFLOW · STEP 1</div>
+                        <div class="banner-headline" id="banner-headline">Review new candidates and move qualified
+                            applications to the interview stage</div>
+                        <div class="banner-subtext" id="banner-subtext">Screen candidate qualifications, schedule
+                            interviews, or advance status.</div>
+                    </div>
+                    <button class="btn-outlined-pill" id="banner-action-btn" onclick="createPublicJobLink()">
+                        <i class="fas fa-link"></i> Public application
+                    </button>
+                </div>
+
+
+                <div id="tab-applicants" class="tab-panel active">
+
+                    <div class="card-table">
+                        <div class="section-header-card">
+                            <div>
+                                <div class="section-step-label">CURRENT VIEW</div>
+                                <div class="section-title" id="section-view-title">New applications</div>
+                            </div>
+                            <div style="position:relative;">
+                                <i class="fas fa-search"
+                                    style="position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:0.75rem; color:var(--text-dim);"></i>
+                                <input type="text" id="hr-search" class="table-search-input"
+                                    placeholder="Filter candidates…">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>APPLICANT</th>
+                                        <th>POSITION</th>
+                                        <th>LOCATION</th>
+                                        <th>APPLIED</th>
+                                        <th>INTERVIEW</th>
+                                        <th>ONBOARDING</th>
+                                        <th>STATUS</th>
+                                        <th style="text-align:right;">ACTIONS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="applicants-tbody">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: POSITIONS -->
+                <div id="tab-positions" class="tab-panel">
+                    <div class="card-table">
+                        <div class="section-header-card">
+                            <div>
+                                <div class="section-step-label">OPEN ROLES</div>
+                                <div class="section-title">Active Positions</div>
+                            </div>
+                            <div class="section-header-actions">
+                                <input type="text" id="position-search" class="table-search-input"
+                                    placeholder="Filter positions…">
+                                <button class="btn-solid-pill" onclick="openPositionForm()"><i class="fas fa-plus"></i>
+                                    Add Position</button>
+                            </div>
+                        </div>
+                        <div class="position-grid" id="positions-grid"></div>
+                    </div>
+                </div>
+
+                <!-- TAB: EMPLOYEES -->
+                <div id="tab-employees" class="tab-panel">
+                    <div class="card-table">
+                        <div class="section-header-card">
+                            <div>
+                                <div class="section-step-label">ROSTER</div>
+                                <div class="section-title">Employee Roster</div>
+                            </div>
+                            <div class="section-header-actions">
+                                <input type="text" id="employee-search" class="table-search-input"
+                                    placeholder="Filter employees…">
+                                <button class="btn-solid-pill" onclick="openEmployeeForm()"><i class="fas fa-plus"></i>
+                                    Add Employee</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>EMPLOYEE</th>
+                                        <th>ROLE</th>
+                                        <th>BRANCH</th>
+                                        <th>DATE HIRED</th>
+                                        <th>STATUS</th>
+                                        <th style="text-align:right;">ACTIONS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="employees-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: ATTENDANCE -->
+                <div id="tab-attendance" class="tab-panel">
+                    <div class="stat-row" id="attendance-stats"></div>
+                    <div class="card-table">
+                        <div class="section-header-card">
+                            <div>
+                                <div class="section-step-label">TODAY</div>
+                                <div class="section-title" id="attendance-date-title">Attendance Log</div>
+                            </div>
+                            <div class="section-header-actions">
+                                <button class="btn-solid-pill" onclick="clockInEmployee()"><i
+                                        class="fas fa-fingerprint"></i> Clock In</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>EMPLOYEE</th>
+                                        <th>TIME IN</th>
+                                        <th>TIME OUT</th>
+                                        <th>STATUS</th>
+                                        <th style="text-align:right;">ACTIONS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendance-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: PAYROLL -->
+                <div id="tab-payroll" class="tab-panel">
+                    <div class="stat-row" id="payroll-stats"></div>
+                    <div class="card-table">
+                        <div class="section-header-card">
+                            <div>
+                                <div class="section-step-label">CURRENT CUTOFF</div>
+                                <div class="section-title">Payroll Summary</div>
+                            </div>
+                            <div class="section-header-actions">
+                                <button class="btn-outlined-pill" onclick="runPayroll()"><i class="fas fa-play"></i> Run
+                                    Payroll</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>EMPLOYEE</th>
+                                        <th>RATE/DAY</th>
+                                        <th>DAYS</th>
+                                        <th>GROSS PAY</th>
+                                        <th>STATUS</th>
+                                        <th style="text-align:right;">ACTIONS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="payroll-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: SCHEDULE -->
+                <div id="tab-schedule" class="tab-panel">
+                    <div class="card-table">
+                        <div class="section-header-card">
+                            <div>
+                                <div class="section-step-label">THIS WEEK</div>
+                                <div class="section-title">Shift Schedule</div>
+                            </div>
+                            <div class="section-header-actions">
+                                <button class="btn-solid-pill" onclick="openShiftForm()"><i class="fas fa-plus"></i> Add
+                                    Shift</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>EMPLOYEE</th>
+                                        <th>DAY</th>
+                                        <th>SHIFT</th>
+                                        <th>ROLE</th>
+                                        <th style="text-align:right;">ACTIONS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="schedule-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: LEAVE -->
+                <div id="tab-leave" class="tab-panel">
+                    <div class="card-table">
+                        <div class="section-header-card">
+                            <div>
+                                <div class="section-step-label">REQUESTS</div>
+                                <div class="section-title">Leave Management</div>
+                            </div>
+                            <div class="section-header-actions">
+                                <button class="btn-solid-pill" onclick="openLeaveForm()"><i class="fas fa-plus"></i>
+                                    File Leave</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>EMPLOYEE</th>
+                                        <th>TYPE</th>
+                                        <th>DATES</th>
+                                        <th>STATUS</th>
+                                        <th style="text-align:right;">ACTIONS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leave-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: CONTRACTS -->
+                <div id="tab-contracts" class="tab-panel">
+                    <div class="card-table">
+                        <div class="section-header-card">
+                            <div>
+                                <div class="section-step-label">EMPLOYMENT DOCS</div>
+                                <div class="section-title">Contracts</div>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>EMPLOYEE</th>
+                                        <th>CONTRACT TYPE</th>
+                                        <th>START DATE</th>
+                                        <th>END DATE</th>
+                                        <th>STATUS</th>
+                                        <th style="text-align:right;">ACTIONS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="contracts-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: EMPLOYEE LIFECYCLE -->
+                <div id="tab-lifecycle" class="tab-panel">
+                    <div class="card-table" style="padding:24px;">
+                        <h2 style="font-size:1.2rem; margin-bottom:16px;"><i class="fas fa-seedling"
+                                style="color:var(--accent);"></i> Employee Lifecycle</h2>
+                        <div id="lifecycle-list"></div>
+                    </div>
+                </div>
+
+                <!-- TAB: REPORTS -->
+                <div id="tab-reports" class="tab-panel">
+                    <div class="stat-row" id="reports-stats"></div>
+                    <div class="card-table" style="padding:24px;">
+                        <h2 style="font-size:1.2rem; margin-bottom:8px;"><i class="fas fa-chart-line"
+                                style="color:var(--accent);"></i> Quick Reports</h2>
+                        <p style="color:var(--text-muted); margin-bottom:20px;">Snapshot of hiring and staffing activity
+                            at Café no Basco.</p>
+                        <div id="reports-body"></div>
+                    </div>
+                </div>
+
+                <!-- TAB: ARCHIVE -->
+                <div id="tab-archive" class="tab-panel">
+                    <div class="card-table">
+                        <div class="section-header-card">
+                            <div>
+                                <div class="section-step-label">CLOSED RECORDS</div>
+                                <div class="section-title">Archive</div>
+                            </div>
+                            <div class="section-header-actions">
+                                <input type="text" id="archive-search" class="table-search-input"
+                                    placeholder="Filter archive…">
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>RECORD</th>
+                                        <th>TYPE</th>
+                                        <th>DATE ARCHIVED</th>
+                                        <th>REASON</th>
+                                        <th style="text-align:right;">ACTIONS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="archive-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        /* =========================================================
+           STORAGE HELPERS
+        ========================================================= */
+        function loadData(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+        function saveData(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+        }
+        function uid(prefix) {
+            return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+        }
+        function escapeHtml(str) {
+            return String(str ?? "").replace(/[&<>"']/g, s => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[s]));
+        }
+
+        /* =========================================================
+           SEED DATA
+        ========================================================= */
+        const DEFAULT_APPLICANTS = [
+            {
+                id: "APP-2026-001",
+                name: "Juan Dela Cruz",
+                email: "juan.delacruz@gmail.com",
+                position: "Barista",
+                type: "Full-time",
+                location: "Langtaan L, City of Dasmariñas, Cavite",
+                appliedDate: "Aug 06, 2026",
+                interviewStatus: "— (Not scheduled)",
+                onboardingStatus: "— (Not started)",
+                status: "Pending",
+                experience: "2 Years specialty coffee barista, latte art certified",
+                phone: "0917-889-2026"
+            },
+            {
+                id: "APP-2026-002",
+                name: "Maria Santos",
+                email: "maria.santos@gmail.com",
+                position: "Shift Lead",
+                type: "Full-time",
+                location: "Langtaan L, City of Dasmariñas, Cavite",
+                appliedDate: "Aug 02, 2026",
+                interviewStatus: "Scheduled (Aug 08)",
+                onboardingStatus: "Pending Interview",
+                status: "Interview",
+                experience: "3 Years café shift supervisor",
+                phone: "0918-555-1234"
+            },
+            {
+                id: "APP-2026-003",
+                name: "Jake Reyes",
+                email: "jake.reyes@yahoo.com",
+                position: "Kitchen Staff",
+                type: "Part-time",
+                location: "Langtaan L, City of Dasmariñas, Cavite",
+                appliedDate: "Jul 28, 2026",
+                interviewStatus: "Passed (92/100)",
+                onboardingStatus: "Contract Signed",
+                status: "Contract",
+                experience: "1 Year pastry kitchen assistant",
+                phone: "0922-444-9876"
+            },
+            {
+                id: "APP-2026-004",
+                name: "Ana Cruz",
+                email: "ana.cruz@gmail.com",
+                position: "Barista",
+                type: "Full-time",
+                location: "Langtaan L, City of Dasmariñas, Cavite",
+                appliedDate: "Jul 20, 2026",
+                interviewStatus: "Passed",
+                onboardingStatus: "Completed",
+                status: "Hired",
+                experience: "Barista NC II Certified",
+                phone: "0999-111-2233"
+            }
+        ];
+
+        const DEFAULT_POSITIONS = [
+            { id: uid("POS"), title: "Barista", dept: "Front of House", type: "Full-time", openings: 2, status: "Open" },
+            { id: uid("POS"), title: "Shift Lead", dept: "Operations", type: "Full-time", openings: 1, status: "Open" },
+            { id: uid("POS"), title: "Kitchen Staff", dept: "Back of House", type: "Part-time", openings: 1, status: "Filled" }
+        ];
+
+        const DEFAULT_EMPLOYEES = [
+            { id: uid("EMP"), name: "Ana Cruz", role: "Barista", branch: "Dasmariñas", dateHired: "Jul 25, 2026", status: "Active", rate: 610 },
+            { id: uid("EMP"), name: "Paolo Ramirez", role: "Shift Lead", branch: "Dasmariñas", dateHired: "Mar 12, 2025", status: "Active", rate: 750 },
+            { id: uid("EMP"), name: "Liza Fernandez", role: "Barista", branch: "Dasmariñas", dateHired: "Jan 04, 2025", status: "On Leave", rate: 610 }
+        ];
+
+        /* =========================================================
+           STATE (each module keyed separately in localStorage)
+        ========================================================= */
+        let applicants = loadData("basco_hr_applicants", DEFAULT_APPLICANTS);
+        let positions = loadData("basco_hr_positions", DEFAULT_POSITIONS);
+        let employees = loadData("basco_hr_employees", DEFAULT_EMPLOYEES);
+        let attendance = loadData("basco_hr_attendance", []);
+        let payroll = loadData("basco_hr_payroll", []);
+        let schedule = loadData("basco_hr_schedule", []);
+        let leaves = loadData("basco_hr_leave", []);
+        let contracts = loadData("basco_hr_contracts", []);
+        let archive = loadData("basco_hr_archive", []);
+
+        function persist(key, arr) { saveData(key, arr); }
+
+        /* =========================================================
+           BANNER CONTENT PER TAB
+        ========================================================= */
+        const BANNER_CONTENT = {
+            applicants: { tag: "APPLICANT WORKFLOW · STEP 1", head: "Review new candidates and move qualified applications to the interview stage", sub: "Screen candidate qualifications, schedule interviews, or advance status.", btn: '<i class="fas fa-link"></i> Public application', action: "createPublicJobLink()" },
+            positions: { tag: "HIRING PIPELINE", head: "Keep open roles current so applicants apply to the right position", sub: "Add, edit, or close positions as staffing needs change.", btn: '<i class="fas fa-plus"></i> Add Position', action: "openPositionForm()" },
+            employees: { tag: "STAFF ROSTER", head: "Maintain accurate records for every active team member", sub: "Add new hires, update roles, or manage employee status.", btn: '<i class="fas fa-plus"></i> Add Employee', action: "openEmployeeForm()" },
+            attendance: { tag: "DAILY TRACKING", head: "Log time in and time out to keep attendance accurate", sub: "Clock employees in, close out their shift, and flag late arrivals.", btn: '<i class="fas fa-fingerprint"></i> Clock In', action: "clockInEmployee()" },
+            payroll: { tag: "PAY CUTOFF", head: "Review hours and run payroll for the current cutoff", sub: "Amounts are computed from logged attendance and daily rate.", btn: '<i class="fas fa-play"></i> Run Payroll', action: "runPayroll()" },
+            schedule: { tag: "WEEKLY PLANNING", head: "Build the shift schedule so every slot is covered", sub: "Assign employees to shifts across the week.", btn: '<i class="fas fa-plus"></i> Add Shift', action: "openShiftForm()" },
+            leave: { tag: "TIME OFF", head: "Track and approve leave requests from the team", sub: "File a new request or update the status of a pending one.", btn: '<i class="fas fa-plus"></i> File Leave', action: "openLeaveForm()" },
+            contracts: { tag: "EMPLOYMENT DOCS", head: "Keep contract records current for every hire", sub: "Contracts are created automatically once an applicant is hired.", btn: '<i class="fas fa-plus"></i> New Contract', action: "openContractForm()" },
+            lifecycle: { tag: "EMPLOYEE LIFECYCLE", head: "Follow each employee's journey from hire to exit", sub: "A quick view of tenure and status across the team.", btn: '<i class="fas fa-sync-alt"></i> Refresh', action: "renderLifecycle()" },
+            reports: { tag: "INSIGHTS", head: "See how hiring and staffing are trending", sub: "Numbers update automatically from the records in this workspace.", btn: '<i class="fas fa-sync-alt"></i> Refresh', action: "renderReports()" },
+            archive: { tag: "CLOSED RECORDS", head: "Rejected applicants and removed staff are kept here", sub: "Nothing is lost — restore a record or leave it archived.", btn: "", action: "" }
+        };
+
+        function updateBanner(tabKey) {
+            const c = BANNER_CONTENT[tabKey];
+            const banner = document.getElementById("workflow-banner");
+            if (!c) { banner.style.display = "none"; return; }
+            banner.style.display = "flex";
+            document.getElementById("banner-step-tag").textContent = c.tag;
+            document.getElementById("banner-headline").textContent = c.head;
+            document.getElementById("banner-subtext").textContent = c.sub;
+            const btn = document.getElementById("banner-action-btn");
+            if (c.btn) {
+                btn.style.display = "inline-flex";
+                btn.innerHTML = c.btn;
+                btn.setAttribute("onclick", c.action);
+            } else {
+                btn.style.display = "none";
+            }
+        }
+
+        /* =========================================================
+           APPLICANTS MODULE
+        ========================================================= */
+        function renderApplicants() {
+            const search = document.getElementById("hr-search") ? document.getElementById("hr-search").value.toLowerCase() : "";
+            const tbody = document.getElementById("applicants-tbody");
+            if (!tbody) return;
+
+            let filtered = applicants.filter(a =>
+                a.name.toLowerCase().includes(search) || a.email.toLowerCase().includes(search) || a.position.toLowerCase().includes(search)
+            );
+
+            const pendingCount = applicants.filter(a => a.status === "Pending").length;
+            const badge = document.getElementById("badge-pending");
+            if (badge) badge.textContent = pendingCount;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><i class="fas fa-inbox"></i>No candidates found.</div></td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(a => {
+                let statusBadge = `<span class="status-badge status-pending">Pending</span>`;
+                if (a.status === "Interview") statusBadge = `<span class="status-badge status-interview">Interview Scheduled</span>`;
+                if (a.status === "Requirements") statusBadge = `<span class="status-badge status-interview">Requirements Review</span>`;
+                if (a.status === "Contract") statusBadge = `<span class="status-badge status-interview">Contracts & Hiring</span>`;
+                if (a.status === "Hired") statusBadge = `<span class="status-badge status-hired">Hired</span>`;
+                if (a.status === "Rejected") statusBadge = `<span class="status-badge status-rejected">Rejected</span>`;
+
+                const initials = a.name.split(" ").map(n => n[0]).join("").slice(0, 2);
+                const nextLabel = a.status === "Hired" ? "Hired" : "Advance";
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="applicant-info">
+                                <div class="applicant-avatar">${escapeHtml(initials)}</div>
+                                <div>
+                                    <div class="applicant-name">${escapeHtml(a.name)}</div>
+                                    <div class="applicant-sub">${escapeHtml(a.email)}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-weight:600;">${escapeHtml(a.position)}</div>
+                            <span class="badge-type">${escapeHtml(a.type)}</span>
+                        </td>
+                        <td><div class="col-location">${escapeHtml(a.location)}</div></td>
+                        <td>${escapeHtml(a.appliedDate)}</td>
+                        <td>${escapeHtml(a.interviewStatus)}</td>
+                        <td>${escapeHtml(a.onboardingStatus)}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <div class="tbl-actions">
+                                <button class="btn-view-app" onclick="showQualifications('${a.id}')">View application</button>
+                                <button class="btn-icon-circle" title="Schedule Interview" onclick="scheduleInterview('${a.id}')"><i class="far fa-calendar-alt"></i></button>
+                                <button class="btn-icon-circle" title="${nextLabel}" onclick="advanceStage('${a.id}')"><i class="fas fa-arrow-right"></i></button>
+                                <button class="btn-icon-circle danger" title="Delete / Reject" onclick="deleteApplicant('${a.id}')"><i class="far fa-trash-alt"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function showQualifications(id) {
+            const a = applicants.find(item => item.id === id);
+            if (!a) return;
+
+            Swal.fire({
+                title: `Candidate Application: ${escapeHtml(a.name)}`,
+                html: `
+                    <div style="font-size:0.88rem; line-height:1.6; text-align:left;">
+                        <p><strong>Position:</strong> ${escapeHtml(a.position)} (${escapeHtml(a.type)})</p>
+                        <p><strong>Location:</strong> ${escapeHtml(a.location)}</p>
+                        <p><strong>Email:</strong> ${escapeHtml(a.email)}</p>
+                        <p><strong>Phone:</strong> ${escapeHtml(a.phone)}</p>
+                        <p><strong>Applied Date:</strong> ${escapeHtml(a.appliedDate)}</p>
+                        <hr style="border-color:var(--border-light); margin:12px 0;">
+                        <p><strong>Qualifications & Experience:</strong></p>
+                        <div style="background:var(--bg-card-subtle); padding:12px; border-radius:8px; border:1px solid var(--border-light); margin-top:4px;">
+                            ${escapeHtml(a.experience)}
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Schedule Interview',
+                cancelButtonText: 'Close',
+                confirmButtonColor: '#a88b4a'
+            }).then(res => {
+                if (res.isConfirmed) scheduleInterview(id);
+            });
+        }
+
+        function scheduleInterview(id) {
+            const a = applicants.find(item => item.id === id);
+            if (!a) return;
+
+            Swal.fire({
+                title: `Schedule Interview — ${escapeHtml(a.name)}`,
+                html: `
+                    <div style="text-align:left;">
+                        <label style="font-size:0.8rem; font-weight:600;">Date & Time</label>
+                        <input id="swal-date" type="datetime-local" class="swal2-input" value="2026-08-08T14:00">
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Confirm Schedule',
+                confirmButtonColor: '#a88b4a',
+                preConfirm: () => {
+                    const v = document.getElementById("swal-date").value;
+                    if (!v) Swal.showValidationMessage("Pick a date and time");
+                    return v;
+                }
+            }).then(res => {
+                if (res.isConfirmed) {
+                    const dateVal = res.value;
+                    a.interviewStatus = `Scheduled (${new Date(dateVal).toLocaleDateString([], { month: 'short', day: 'numeric' })})`;
+                    a.status = "Interview";
+                    a.onboardingStatus = "Pending Interview";
+                    persist("basco_hr_applicants", applicants);
+                    renderApplicants();
+                    Swal.fire({ title: 'Scheduled!', text: `Interview set for ${a.name}.`, icon: 'success', confirmButtonColor: '#a88b4a' });
+                }
+            });
+        }
+
+        function advanceStage(id) {
+            const a = applicants.find(item => item.id === id);
+            if (!a) return;
+
+            const stages = ["Pending", "Interview", "Requirements", "Contract", "Hired"];
+            let idx = stages.indexOf(a.status);
+            if (idx < stages.length - 1) {
+                a.status = stages[idx + 1];
+                if (a.status === "Interview") a.interviewStatus = "Scheduled";
+                if (a.status === "Requirements") a.onboardingStatus = "Submitting Requirements";
+                if (a.status === "Contract") a.onboardingStatus = "Contract Pending Signature";
+                if (a.status === "Hired") {
+                    a.onboardingStatus = "Onboarding Complete";
+                    a.interviewStatus = "Passed";
+                    hireApplicantIntoRoster(a);
+                }
+                persist("basco_hr_applicants", applicants);
+                renderApplicants();
+                Swal.fire({ title: 'Stage Updated!', text: `${a.name} moved to ${a.status}`, icon: 'success', confirmButtonColor: '#a88b4a' });
+            } else {
+                Swal.fire({ title: 'Completed', text: `${a.name} is already Hired!`, icon: 'info', confirmButtonColor: '#a88b4a' });
+            }
+        }
+
+        function hireApplicantIntoRoster(a) {
+            // Create an employee record if one doesn't already exist for this applicant
+            if (!employees.some(e => e.name === a.name)) {
+                employees.push({
+                    id: uid("EMP"),
+                    name: a.name,
+                    role: a.position,
+                    branch: "Dasmariñas",
+                    dateHired: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+                    status: "Active",
+                    rate: 610
+                });
+                persist("basco_hr_employees", employees);
+            }
+            // Create a matching contract record
+            contracts.push({
+                id: uid("CON"),
+                employee: a.name,
+                type: a.type === "Part-time" ? "Part-time Contract" : "Regular Employment",
+                start: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+                end: "—",
+                status: "Active"
+            });
+            persist("basco_hr_contracts", contracts);
+        }
+
+        function deleteApplicant(id) {
+            const a = applicants.find(item => item.id === id);
+            if (!a) return;
+
+            Swal.fire({
+                title: 'Delete Application?',
+                text: `Remove ${a.name}'s application? It will be moved to Archive.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#E53935',
+                confirmButtonText: 'Yes, delete'
+            }).then(res => {
+                if (res.isConfirmed) {
+                    archive.push({
+                        id: uid("ARC"),
+                        record: a.name,
+                        type: "Applicant",
+                        dateArchived: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+                        reason: "Application removed by HR",
+                        original: a
+                    });
+                    persist("basco_hr_archive", archive);
+                    applicants = applicants.filter(item => item.id !== id);
+                    persist("basco_hr_applicants", applicants);
+                    renderApplicants();
+                    renderArchive();
+                    Swal.fire({ title: 'Deleted', text: 'Application moved to Archive.', icon: 'success', confirmButtonColor: '#a88b4a' });
+                }
+            });
+        }
+
+        function createPublicJobLink() {
+            const link = window.location.href.replace("hr-management.html", "careers.html");
+            Swal.fire({
+                title: 'Public Careers Page Link',
+                html: `<input class="swal2-input" value="${escapeHtml(link)}" readonly onclick="this.select();">`,
+                confirmButtonText: 'Copy Link',
+                confirmButtonColor: '#a88b4a'
+            }).then(() => {
+                if (navigator.clipboard) navigator.clipboard.writeText(link);
+                Swal.fire({ title: 'Copied!', text: 'Careers page link copied to clipboard.', icon: 'success', confirmButtonColor: '#a88b4a' });
+            });
+        }
+
+        /* =========================================================
+           POSITIONS MODULE
+        ========================================================= */
+        function renderPositions() {
+            const grid = document.getElementById("positions-grid");
+            if (!grid) return;
+            const search = document.getElementById("position-search") ? document.getElementById("position-search").value.toLowerCase() : "";
+            const filtered = positions.filter(p => p.title.toLowerCase().includes(search) || p.dept.toLowerCase().includes(search));
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-briefcase"></i>No positions match your filter.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => {
+                const statusColor = p.status === "Open" ? "status-hired" : (p.status === "Filled" ? "status-interview" : "status-rejected");
+                return `
+                    <div class="position-card">
+                        <div class="position-card-title">${escapeHtml(p.title)}</div>
+                        <div class="position-card-meta">${escapeHtml(p.dept)} · ${escapeHtml(p.type)} · ${p.openings} opening(s)</div>
+                        <span class="status-badge ${statusColor}">${escapeHtml(p.status)}</span>
+                        <div class="position-card-actions">
+                            <button class="btn-view-app" onclick="openPositionForm('${p.id}')"><i class="fas fa-pen"></i> Edit</button>
+                            <button class="btn-icon-circle danger" title="Remove Position" onclick="deletePosition('${p.id}')"><i class="far fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function openPositionForm(id) {
+            const existing = id ? positions.find(p => p.id === id) : null;
+            Swal.fire({
+                title: existing ? "Edit Position" : "Add Position",
+                html: `
+                    <div style="text-align:left; display:flex; flex-direction:column; gap:8px;">
+                        <label style="font-size:0.8rem; font-weight:600;">Title</label>
+                        <input id="swal-title" class="swal2-input" style="margin:0;" value="${existing ? escapeHtml(existing.title) : ''}" placeholder="e.g. Barista">
+                        <label style="font-size:0.8rem; font-weight:600;">Department</label>
+                        <input id="swal-dept" class="swal2-input" style="margin:0;" value="${existing ? escapeHtml(existing.dept) : ''}" placeholder="e.g. Front of House">
+                        <label style="font-size:0.8rem; font-weight:600;">Employment Type</label>
+                        <select id="swal-type" class="swal2-select" style="margin:0;">
+                            <option value="Full-time" ${existing && existing.type === "Full-time" ? "selected" : ""}>Full-time</option>
+                            <option value="Part-time" ${existing && existing.type === "Part-time" ? "selected" : ""}>Part-time</option>
+                        </select>
+                        <label style="font-size:0.8rem; font-weight:600;">Openings</label>
+                        <input id="swal-openings" type="number" min="1" class="swal2-input" style="margin:0;" value="${existing ? existing.openings : 1}">
+                        <label style="font-size:0.8rem; font-weight:600;">Status</label>
+                        <select id="swal-status" class="swal2-select" style="margin:0;">
+                            <option value="Open" ${existing && existing.status === "Open" ? "selected" : ""}>Open</option>
+                            <option value="Filled" ${existing && existing.status === "Filled" ? "selected" : ""}>Filled</option>
+                            <option value="Closed" ${existing && existing.status === "Closed" ? "selected" : ""}>Closed</option>
+                        </select>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: existing ? "Save Changes" : "Add Position",
+                confirmButtonColor: '#a88b4a',
+                preConfirm: () => {
+                    const title = document.getElementById("swal-title").value.trim();
+                    if (!title) { Swal.showValidationMessage("Title is required"); return false; }
+                    return {
+                        title,
+                        dept: document.getElementById("swal-dept").value.trim() || "General",
+                        type: document.getElementById("swal-type").value,
+                        openings: parseInt(document.getElementById("swal-openings").value) || 1,
+                        status: document.getElementById("swal-status").value
+                    };
+                }
+            }).then(res => {
+                if (!res.isConfirmed) return;
+                if (existing) {
+                    Object.assign(existing, res.value);
+                } else {
+                    positions.push({ id: uid("POS"), ...res.value });
+                }
+                persist("basco_hr_positions", positions);
+                renderPositions();
+                Swal.fire({ title: existing ? "Updated!" : "Added!", icon: "success", confirmButtonColor: '#a88b4a' });
+            });
+        }
+
+        function deletePosition(id) {
+            const p = positions.find(x => x.id === id);
+            if (!p) return;
+            Swal.fire({
+                title: "Remove Position?",
+                text: `"${p.title}" will be removed from active positions.`,
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#E53935",
+                confirmButtonText: "Yes, remove"
+            }).then(res => {
+                if (res.isConfirmed) {
+                    positions = positions.filter(x => x.id !== id);
+                    persist("basco_hr_positions", positions);
+                    renderPositions();
+                    Swal.fire({ title: "Removed", icon: "success", confirmButtonColor: '#a88b4a' });
+                }
+            });
+        }
+
+        /* =========================================================
+           EMPLOYEES MODULE
+        ========================================================= */
+        function renderEmployees() {
+            const tbody = document.getElementById("employees-tbody");
+            if (!tbody) return;
+            const search = document.getElementById("employee-search") ? document.getElementById("employee-search").value.toLowerCase() : "";
+            const filtered = employees.filter(e => e.name.toLowerCase().includes(search) || e.role.toLowerCase().includes(search));
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fas fa-users"></i>No employees found.</div></td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(e => {
+                const statusClass = e.status === "Active" ? "status-hired" : (e.status === "On Leave" ? "status-pending" : "status-rejected");
+                const initials = e.name.split(" ").map(n => n[0]).join("").slice(0, 2);
+                return `
+                    <tr>
+                        <td>
+                            <div class="applicant-info">
+                                <div class="applicant-avatar">${escapeHtml(initials)}</div>
+                                <div class="applicant-name">${escapeHtml(e.name)}</div>
+                            </div>
+                        </td>
+                        <td>${escapeHtml(e.role)}</td>
+                        <td>${escapeHtml(e.branch)}</td>
+                        <td>${escapeHtml(e.dateHired)}</td>
+                        <td><span class="status-badge ${statusClass}">${escapeHtml(e.status)}</span></td>
+                        <td>
+                            <div class="tbl-actions">
+                                <button class="btn-view-app" onclick="openEmployeeForm('${e.id}')">Edit</button>
+                                <button class="btn-icon-circle danger" title="Remove" onclick="terminateEmployee('${e.id}')"><i class="far fa-trash-alt"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function openEmployeeForm(id) {
+            const existing = id ? employees.find(e => e.id === id) : null;
+            Swal.fire({
+                title: existing ? "Edit Employee" : "Add Employee",
+                html: `
+                    <div style="text-align:left; display:flex; flex-direction:column; gap:8px;">
+                        <label style="font-size:0.8rem; font-weight:600;">Full Name</label>
+                        <input id="swal-name" class="swal2-input" style="margin:0;" value="${existing ? escapeHtml(existing.name) : ''}">
+                        <label style="font-size:0.8rem; font-weight:600;">Role</label>
+                        <input id="swal-role" class="swal2-input" style="margin:0;" value="${existing ? escapeHtml(existing.role) : ''}">
+                        <label style="font-size:0.8rem; font-weight:600;">Branch</label>
+                        <input id="swal-branch" class="swal2-input" style="margin:0;" value="${existing ? escapeHtml(existing.branch) : 'Dasmariñas'}">
+                        <label style="font-size:0.8rem; font-weight:600;">Daily Rate (₱)</label>
+                        <input id="swal-rate" type="number" min="0" class="swal2-input" style="margin:0;" value="${existing ? existing.rate : 610}">
+                        <label style="font-size:0.8rem; font-weight:600;">Status</label>
+                        <select id="swal-status" class="swal2-select" style="margin:0;">
+                            <option value="Active" ${existing && existing.status === "Active" ? "selected" : ""}>Active</option>
+                            <option value="On Leave" ${existing && existing.status === "On Leave" ? "selected" : ""}>On Leave</option>
+                            <option value="Terminated" ${existing && existing.status === "Terminated" ? "selected" : ""}>Terminated</option>
+                        </select>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: existing ? "Save Changes" : "Add Employee",
+                confirmButtonColor: '#a88b4a',
+                preConfirm: () => {
+                    const name = document.getElementById("swal-name").value.trim();
+                    if (!name) { Swal.showValidationMessage("Name is required"); return false; }
+                    return {
+                        name,
+                        role: document.getElementById("swal-role").value.trim() || "Staff",
+                        branch: document.getElementById("swal-branch").value.trim() || "Dasmariñas",
+                        rate: parseFloat(document.getElementById("swal-rate").value) || 0,
+                        status: document.getElementById("swal-status").value,
+                        dateHired: existing ? existing.dateHired : new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+                    };
+                }
+            }).then(res => {
+                if (!res.isConfirmed) return;
+                if (existing) {
+                    Object.assign(existing, res.value);
+                } else {
+                    employees.push({ id: uid("EMP"), ...res.value });
+                }
+                persist("basco_hr_employees", employees);
+                renderEmployees();
+                Swal.fire({ title: existing ? "Updated!" : "Added!", icon: "success", confirmButtonColor: '#a88b4a' });
+            });
+        }
+
+        function terminateEmployee(id) {
+            const e = employees.find(x => x.id === id);
+            if (!e) return;
+            Swal.fire({
+                title: "Remove Employee?",
+                text: `${e.name} will be moved to Archive.`,
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#E53935",
+                confirmButtonText: "Yes, remove"
+            }).then(res => {
+                if (res.isConfirmed) {
+                    archive.push({
+                        id: uid("ARC"),
+                        record: e.name,
+                        type: "Employee",
+                        dateArchived: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+                        reason: "Removed from active roster",
+                        original: e
+                    });
+                    persist("basco_hr_archive", archive);
+                    employees = employees.filter(x => x.id !== id);
+                    persist("basco_hr_employees", employees);
+                    renderEmployees();
+                    renderArchive();
+                    Swal.fire({ title: "Removed", icon: "success", confirmButtonColor: '#a88b4a' });
+                }
+            });
+        }
+
+        /* =========================================================
+           ATTENDANCE MODULE
+        ========================================================= */
+        function renderAttendance() {
+            const tbody = document.getElementById("attendance-tbody");
+            const statsEl = document.getElementById("attendance-stats");
+            if (!tbody) return;
+
+            const today = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+            document.getElementById("attendance-date-title").textContent = `Attendance Log — ${today}`;
+            const todays = attendance.filter(a => a.date === today);
+
+            const present = todays.filter(a => a.timeOut === "—").length;
+            const done = todays.filter(a => a.timeOut !== "—").length;
+            statsEl.innerHTML = `
+                <div class="stat-card"><div class="stat-label">Clocked In</div><div class="stat-value"><i class="fas fa-user-clock"></i>${present}</div></div>
+                <div class="stat-card"><div class="stat-label">Completed Shift</div><div class="stat-value"><i class="fas fa-check-circle"></i>${done}</div></div>
+                <div class="stat-card"><div class="stat-label">Active Employees</div><div class="stat-value"><i class="fas fa-users"></i>${employees.filter(e => e.status === 'Active').length}</div></div>
+            `;
+
+            if (todays.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="fas fa-calendar-check"></i>No clock-ins recorded today.</div></td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = todays.map(a => `
+                <tr>
+                    <td>${escapeHtml(a.name)}</td>
+                    <td>${escapeHtml(a.timeIn)}</td>
+                    <td>${escapeHtml(a.timeOut)}</td>
+                    <td><span class="status-badge ${a.timeOut === '—' ? 'status-interview' : 'status-hired'}">${a.timeOut === '—' ? 'On Shift' : 'Completed'}</span></td>
+                    <td>
+                        <div class="tbl-actions">
+                            ${a.timeOut === '—' ? `<button class="btn-view-app" onclick="clockOutEmployee('${a.id}')">Clock Out</button>` : ''}
+                            <button class="btn-icon-circle danger" title="Remove entry" onclick="deleteAttendance('${a.id}')"><i class="far fa-trash-alt"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function clockInEmployee() {
+            const activeNames = employees.filter(e => e.status !== "Terminated").map(e => e.name);
+            if (activeNames.length === 0) {
+                Swal.fire({ title: "No Employees", text: "Add employees to the roster first.", icon: "info", confirmButtonColor: '#a88b4a' });
+                return;
+            }
+            Swal.fire({
+                title: "Clock In",
+                html: `
+                    <div style="text-align:left;">
+                        <label style="font-size:0.8rem; font-weight:600;">Employee</label>
+                        <select id="swal-emp" class="swal2-select" style="margin:0;">
+                            ${activeNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("")}
+                        </select>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: "Clock In",
+                confirmButtonColor: '#a88b4a'
+            }).then(res => {
+                if (!res.isConfirmed) return;
+                const name = document.getElementById("swal-emp") ? res.value : null;
+                const chosen = document.querySelector("#swal-emp") ? document.querySelector("#swal-emp").value : activeNames[0];
+                const today = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+                attendance.push({
+                    id: uid("ATT"),
+                    name: chosen,
+                    date: today,
+                    timeIn: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    timeOut: "—"
+                });
+                persist("basco_hr_attendance", attendance);
+                renderAttendance();
+                Swal.fire({ title: "Clocked In", text: `${chosen} is now on shift.`, icon: "success", confirmButtonColor: '#a88b4a' });
+            });
+        }
+
+        function clockOutEmployee(id) {
+            const rec = attendance.find(a => a.id === id);
+            if (!rec) return;
+            rec.timeOut = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            persist("basco_hr_attendance", attendance);
+            renderAttendance();
+            Swal.fire({ title: "Clocked Out", text: `${rec.name}'s shift is complete.`, icon: "success", confirmButtonColor: '#a88b4a' });
+        }
+
+        function deleteAttendance(id) {
+            attendance = attendance.filter(a => a.id !== id);
+            persist("basco_hr_attendance", attendance);
+            renderAttendance();
+        }
+
+        /* =========================================================
+           PAYROLL MODULE
+        ========================================================= */
+        function renderPayroll() {
+            const tbody = document.getElementById("payroll-tbody");
+            const statsEl = document.getElementById("payroll-stats");
+            if (!tbody) return;
+
+            if (payroll.length === 0) {
+                // Seed a draft payroll from active employees
+                payroll = employees.filter(e => e.status === "Active").map(e => ({
+                    id: uid("PAY"),
+                    name: e.name,
+                    rate: e.rate,
+                    days: attendance.filter(a => a.name === e.name && a.timeOut !== "—").length || 6,
+                    status: "Draft"
+                }));
+                persist("basco_hr_payroll", payroll);
+            }
+
+            const totalGross = payroll.reduce((sum, p) => sum + (p.rate * p.days), 0);
+            const released = payroll.filter(p => p.status === "Released").length;
+            statsEl.innerHTML = `
+                <div class="stat-card"><div class="stat-label">Total Gross</div><div class="stat-value"><i class="fas fa-coins"></i>₱${totalGross.toLocaleString()}</div></div>
+                <div class="stat-card"><div class="stat-label">Employees on Payroll</div><div class="stat-value"><i class="fas fa-users"></i>${payroll.length}</div></div>
+                <div class="stat-card"><div class="stat-label">Released</div><div class="stat-value"><i class="fas fa-check-circle"></i>${released}/${payroll.length}</div></div>
+            `;
+
+            if (payroll.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fas fa-coins"></i>No active employees to compute payroll for.</div></td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = payroll.map(p => `
+                <tr>
+                    <td>${escapeHtml(p.name)}</td>
+                    <td>₱${p.rate.toLocaleString()}</td>
+                    <td>${p.days}</td>
+                    <td>₱${(p.rate * p.days).toLocaleString()}</td>
+                    <td><span class="status-badge ${p.status === 'Released' ? 'status-hired' : 'status-pending'}">${escapeHtml(p.status)}</span></td>
+                    <td>
+                        <div class="tbl-actions">
+                            ${p.status !== 'Released' ? `<button class="btn-view-app" onclick="releasePayroll('${p.id}')">Release</button>` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function releasePayroll(id) {
+            const p = payroll.find(x => x.id === id);
+            if (!p) return;
+            p.status = "Released";
+            persist("basco_hr_payroll", payroll);
+            renderPayroll();
+            Swal.fire({ title: "Payroll Released", text: `₱${(p.rate * p.days).toLocaleString()} released to ${p.name}.`, icon: "success", confirmButtonColor: '#a88b4a' });
+        }
+
+        function runPayroll() {
+            if (payroll.length === 0) { renderPayroll(); }
+            Swal.fire({
+                title: "Run Payroll?",
+                text: `This will mark all draft entries as ready for release.`,
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: "Run Payroll",
+                confirmButtonColor: '#a88b4a'
+            }).then(res => {
+                if (res.isConfirmed) {
+                    payroll.forEach(p => { if (p.status === "Draft") p.status = "Ready for Release"; });
+                    persist("basco_hr_payroll", payroll);
+                    renderPayroll();
+                    Swal.fire({ title: "Payroll Run", text: "Entries are ready for release.", icon: "success", confirmButtonColor: '#a88b4a' });
+                }
+            });
+        }
+
+        /* =========================================================
+           SCHEDULE MODULE
+        ========================================================= */
+        function renderSchedule() {
+            const tbody = document.getElementById("schedule-tbody");
+            if (!tbody) return;
+            if (schedule.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="fas fa-clock"></i>No shifts scheduled yet this week.</div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = schedule.map(s => `
+                <tr>
+                    <td>${escapeHtml(s.name)}</td>
+                    <td>${escapeHtml(s.day)}</td>
+                    <td>${escapeHtml(s.shift)}</td>
+                    <td>${escapeHtml(s.role)}</td>
+                    <td>
+                        <div class="tbl-actions">
+                            <button class="btn-icon-circle danger" title="Remove Shift" onclick="deleteShift('${s.id}')"><i class="far fa-trash-alt"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openShiftForm() {
+            const activeEmployees = employees.filter(e => e.status !== "Terminated");
+            if (activeEmployees.length === 0) {
+                Swal.fire({ title: "No Employees", text: "Add employees to the roster first.", icon: "info", confirmButtonColor: '#a88b4a' });
+                return;
+            }
+            Swal.fire({
+                title: "Add Shift",
+                html: `
+                    <div style="text-align:left; display:flex; flex-direction:column; gap:8px;">
+                        <label style="font-size:0.8rem; font-weight:600;">Employee</label>
+                        <select id="swal-emp" class="swal2-select" style="margin:0;">
+                            ${activeEmployees.map(e => `<option value="${escapeHtml(e.name)}" data-role="${escapeHtml(e.role)}">${escapeHtml(e.name)}</option>`).join("")}
+                        </select>
+                        <label style="font-size:0.8rem; font-weight:600;">Day</label>
+                        <select id="swal-day" class="swal2-select" style="margin:0;">
+                            ${["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map(d => `<option value="${d}">${d}</option>`).join("")}
+                        </select>
+                        <label style="font-size:0.8rem; font-weight:600;">Shift Time</label>
+                        <select id="swal-shift" class="swal2-select" style="margin:0;">
+                            <option value="6:00 AM – 2:00 PM">6:00 AM – 2:00 PM (Opening)</option>
+                            <option value="2:00 PM – 10:00 PM">2:00 PM – 10:00 PM (Closing)</option>
+                            <option value="8:00 AM – 4:00 PM">8:00 AM – 4:00 PM (Mid)</option>
+                        </select>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: "Add Shift",
+                confirmButtonColor: '#a88b4a',
+                preConfirm: () => {
+                    const empSelect = document.getElementById("swal-emp");
+                    const selectedOption = empSelect.options[empSelect.selectedIndex];
+                    return {
+                        name: empSelect.value,
+                        role: selectedOption.getAttribute("data-role"),
+                        day: document.getElementById("swal-day").value,
+                        shift: document.getElementById("swal-shift").value
+                    };
+                }
+            }).then(res => {
+                if (!res.isConfirmed) return;
+                schedule.push({ id: uid("SCH"), ...res.value });
+                persist("basco_hr_schedule", schedule);
+                renderSchedule();
+                Swal.fire({ title: "Shift Added", icon: "success", confirmButtonColor: '#a88b4a' });
+            });
+        }
+
+        function deleteShift(id) {
+            schedule = schedule.filter(s => s.id !== id);
+            persist("basco_hr_schedule", schedule);
+            renderSchedule();
+        }
+
+        /* =========================================================
+           LEAVE MODULE
+        ========================================================= */
+        function renderLeave() {
+            const tbody = document.getElementById("leave-tbody");
+            if (!tbody) return;
+            if (leaves.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="fas fa-umbrella-beach"></i>No leave requests filed.</div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = leaves.map(l => {
+                const statusClass = l.status === "Approved" ? "status-hired" : (l.status === "Denied" ? "status-rejected" : "status-pending");
+                return `
+                    <tr>
+                        <td>${escapeHtml(l.name)}</td>
+                        <td>${escapeHtml(l.type)}</td>
+                        <td>${escapeHtml(l.dates)}</td>
+                        <td><span class="status-badge ${statusClass}">${escapeHtml(l.status)}</span></td>
+                        <td>
+                            <div class="tbl-actions">
+                                ${l.status === "Pending" ? `
+                                    <button class="btn-view-app" onclick="setLeaveStatus('${l.id}', 'Approved')">Approve</button>
+                                    <button class="btn-icon-circle danger" title="Deny" onclick="setLeaveStatus('${l.id}', 'Denied')"><i class="fas fa-times"></i></button>
+                                ` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function openLeaveForm() {
+            const activeEmployees = employees.filter(e => e.status !== "Terminated");
+            if (activeEmployees.length === 0) {
+                Swal.fire({ title: "No Employees", text: "Add employees to the roster first.", icon: "info", confirmButtonColor: '#a88b4a' });
+                return;
+            }
+            Swal.fire({
+                title: "File Leave Request",
+                html: `
+                    <div style="text-align:left; display:flex; flex-direction:column; gap:8px;">
+                        <label style="font-size:0.8rem; font-weight:600;">Employee</label>
+                        <select id="swal-emp" class="swal2-select" style="margin:0;">
+                            ${activeEmployees.map(e => `<option value="${escapeHtml(e.name)}">${escapeHtml(e.name)}</option>`).join("")}
+                        </select>
+                        <label style="font-size:0.8rem; font-weight:600;">Leave Type</label>
+                        <select id="swal-type" class="swal2-select" style="margin:0;">
+                            <option>Sick Leave</option>
+                            <option>Vacation Leave</option>
+                            <option>Emergency Leave</option>
+                            <option>Unpaid Leave</option>
+                        </select>
+                        <label style="font-size:0.8rem; font-weight:600;">Dates</label>
+                        <input id="swal-dates" class="swal2-input" style="margin:0;" placeholder="e.g. Aug 10 – Aug 11, 2026">
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: "File Request",
+                confirmButtonColor: '#a88b4a',
+                preConfirm: () => {
+                    const dates = document.getElementById("swal-dates").value.trim();
+                    if (!dates) { Swal.showValidationMessage("Enter the leave dates"); return false; }
+                    return {
+                        name: document.getElementById("swal-emp").value,
+                        type: document.getElementById("swal-type").value,
+                        dates,
+                        status: "Pending"
+                    };
+                }
+            }).then(res => {
+                if (!res.isConfirmed) return;
+                leaves.push({ id: uid("LV"), ...res.value });
+                persist("basco_hr_leave", leaves);
+                renderLeave();
+                Swal.fire({ title: "Request Filed", icon: "success", confirmButtonColor: '#a88b4a' });
+            });
+        }
+
+        function setLeaveStatus(id, status) {
+            const l = leaves.find(x => x.id === id);
+            if (!l) return;
+            l.status = status;
+            if (status === "Approved") {
+                const emp = employees.find(e => e.name === l.name);
+                if (emp) { emp.status = "On Leave"; persist("basco_hr_employees", employees); }
+            }
+            persist("basco_hr_leave", leaves);
+            renderLeave();
+            renderEmployees();
+            Swal.fire({ title: `Request ${status}`, icon: status === "Approved" ? "success" : "info", confirmButtonColor: '#a88b4a' });
+        }
+
+        /* =========================================================
+           CONTRACTS MODULE
+        ========================================================= */
+        function renderContracts() {
+            const tbody = document.getElementById("contracts-tbody");
+            if (!tbody) return;
+            if (contracts.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fas fa-file-signature"></i>No contracts on file yet. Hire an applicant to generate one.</div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = contracts.map(c => `
+                <tr>
+                    <td>${escapeHtml(c.employee)}</td>
+                    <td>${escapeHtml(c.type)}</td>
+                    <td>${escapeHtml(c.start)}</td>
+                    <td>${escapeHtml(c.end)}</td>
+                    <td><span class="status-badge ${c.status === 'Active' ? 'status-hired' : 'status-rejected'}">${escapeHtml(c.status)}</span></td>
+                    <td>
+                        <div class="tbl-actions">
+                            <button class="btn-view-app" onclick="toggleContract('${c.id}')">${c.status === 'Active' ? 'End Contract' : 'Reactivate'}</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openContractForm() {
+            if (employees.length === 0) {
+                Swal.fire({ title: "No Employees", text: "Add employees first.", icon: "info", confirmButtonColor: '#a88b4a' });
+                return;
+            }
+            Swal.fire({
+                title: "New Contract",
+                html: `
+                    <div style="text-align:left; display:flex; flex-direction:column; gap:8px;">
+                        <label style="font-size:0.8rem; font-weight:600;">Employee</label>
+                        <select id="swal-emp" class="swal2-select" style="margin:0;">
+                            ${employees.map(e => `<option value="${escapeHtml(e.name)}">${escapeHtml(e.name)}</option>`).join("")}
+                        </select>
+                        <label style="font-size:0.8rem; font-weight:600;">Contract Type</label>
+                        <select id="swal-type" class="swal2-select" style="margin:0;">
+                            <option>Regular Employment</option>
+                            <option>Part-time Contract</option>
+                            <option>Probationary</option>
+                        </select>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: "Create Contract",
+                confirmButtonColor: '#a88b4a'
+            }).then(res => {
+                if (!res.isConfirmed) return;
+                contracts.push({
+                    id: uid("CON"),
+                    employee: document.getElementById("swal-emp") ? res.value : "",
+                    type: "Regular Employment",
+                    start: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+                    end: "—",
+                    status: "Active"
+                });
+                persist("basco_hr_contracts", contracts);
+                renderContracts();
+                Swal.fire({ title: "Contract Created", icon: "success", confirmButtonColor: '#a88b4a' });
+            });
+        }
+
+        function toggleContract(id) {
+            const c = contracts.find(x => x.id === id);
+            if (!c) return;
+            c.status = c.status === "Active" ? "Ended" : "Active";
+            if (c.status === "Ended") c.end = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+            persist("basco_hr_contracts", contracts);
+            renderContracts();
+        }
+
+        /* =========================================================
+           LIFECYCLE MODULE
+        ========================================================= */
+        function renderLifecycle() {
+            const el = document.getElementById("lifecycle-list");
+            if (!el) return;
+            if (employees.length === 0) {
+                el.innerHTML = `<div class="empty-state"><i class="fas fa-seedling"></i>No employees to show yet.</div>`;
+                return;
+            }
+            el.innerHTML = `
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>EMPLOYEE</th><th>ROLE</th><th>DATE HIRED</th><th>CURRENT STAGE</th></tr></thead>
+                        <tbody>
+                            ${employees.map(e => {
+                const stage = e.status === "Active" ? "Employed" : (e.status === "On Leave" ? "On Leave" : "Exited");
+                const cls = e.status === "Active" ? "status-hired" : (e.status === "On Leave" ? "status-pending" : "status-rejected");
+                return `<tr><td>${escapeHtml(e.name)}</td><td>${escapeHtml(e.role)}</td><td>${escapeHtml(e.dateHired)}</td><td><span class="status-badge ${cls}">${stage}</span></td></tr>`;
+            }).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        /* =========================================================
+           REPORTS MODULE
+        ========================================================= */
+        function renderReports() {
+            const statsEl = document.getElementById("reports-stats");
+            const bodyEl = document.getElementById("reports-body");
+            if (!statsEl) return;
+
+            const hiredThisMonth = applicants.filter(a => a.status === "Hired").length;
+            const openPositions = positions.filter(p => p.status === "Open").length;
+            const pendingLeave = leaves.filter(l => l.status === "Pending").length;
+
+            statsEl.innerHTML = `
+                <div class="stat-card"><div class="stat-label">Active Employees</div><div class="stat-value"><i class="fas fa-users"></i>${employees.filter(e => e.status === 'Active').length}</div></div>
+                <div class="stat-card"><div class="stat-label">Open Positions</div><div class="stat-value"><i class="fas fa-briefcase"></i>${openPositions}</div></div>
+                <div class="stat-card"><div class="stat-label">Applicants Hired</div><div class="stat-value"><i class="fas fa-user-check"></i>${hiredThisMonth}</div></div>
+                <div class="stat-card"><div class="stat-label">Pending Leave</div><div class="stat-value"><i class="fas fa-umbrella-beach"></i>${pendingLeave}</div></div>
+            `;
+
+            bodyEl.innerHTML = `
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>PIPELINE STAGE</th><th>APPLICANTS</th></tr></thead>
+                        <tbody>
+                            ${["Pending", "Interview", "Requirements", "Contract", "Hired"].map(stage => {
+                const count = applicants.filter(a => a.status === stage).length;
+                return `<tr><td>${stage}</td><td>${count}</td></tr>`;
+            }).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        /* =========================================================
+           ARCHIVE MODULE
+        ========================================================= */
+        function renderArchive() {
+            const tbody = document.getElementById("archive-tbody");
+            if (!tbody) return;
+            const search = document.getElementById("archive-search") ? document.getElementById("archive-search").value.toLowerCase() : "";
+            const filtered = archive.filter(a => a.record.toLowerCase().includes(search));
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="fas fa-box-archive"></i>Archive is empty.</div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filtered.map(a => `
+                <tr>
+                    <td>${escapeHtml(a.record)}</td>
+                    <td>${escapeHtml(a.type)}</td>
+                    <td>${escapeHtml(a.dateArchived)}</td>
+                    <td>${escapeHtml(a.reason)}</td>
+                    <td>
+                        <div class="tbl-actions">
+                            <button class="btn-view-app" onclick="restoreArchived('${a.id}')">Restore</button>
+                            <button class="btn-icon-circle danger" title="Delete Permanently" onclick="deleteArchived('${a.id}')"><i class="far fa-trash-alt"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function restoreArchived(id) {
+            const rec = archive.find(a => a.id === id);
+            if (!rec) return;
+            if (rec.type === "Applicant") {
+                applicants.push(rec.original);
+                persist("basco_hr_applicants", applicants);
+                renderApplicants();
+            } else if (rec.type === "Employee") {
+                employees.push(rec.original);
+                persist("basco_hr_employees", employees);
+                renderEmployees();
+            }
+            archive = archive.filter(a => a.id !== id);
+            persist("basco_hr_archive", archive);
+            renderArchive();
+            Swal.fire({ title: "Restored", text: `${rec.record} restored.`, icon: "success", confirmButtonColor: '#a88b4a' });
+        }
+
+        function deleteArchived(id) {
+            Swal.fire({
+                title: "Delete Permanently?",
+                text: "This cannot be undone.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#E53935",
+                confirmButtonText: "Delete Forever"
+            }).then(res => {
+                if (res.isConfirmed) {
+                    archive = archive.filter(a => a.id !== id);
+                    persist("basco_hr_archive", archive);
+                    renderArchive();
+                }
+            });
+        }
+
+        /* =========================================================
+           NOTIFICATIONS
+        ========================================================= */
+        function showNotifs() {
+            const pending = applicants.filter(a => a.status === "Pending");
+            const pendingLeaveReqs = leaves.filter(l => l.status === "Pending");
+            let items = [];
+            pending.forEach(a => items.push(`⚠️ New Candidate Applied: ${escapeHtml(a.name)} for ${escapeHtml(a.position)} role.`));
+            pendingLeaveReqs.forEach(l => items.push(`🏖️ Leave request pending: ${escapeHtml(l.name)} (${escapeHtml(l.type)}).`));
+            if (items.length === 0) items.push("You're all caught up — no new notifications.");
+            document.getElementById("notif-count").textContent = items.length > pendingLeaveReqs.length ? pending.length + pendingLeaveReqs.length : 0;
+            Swal.fire({
+                title: 'Notifications',
+                html: `<div style="text-align:left; display:flex; flex-direction:column; gap:8px; font-size:0.85rem;">${items.map(i => `<p>${i}</p>`).join("")}</div>`,
+                confirmButtonColor: '#a88b4a'
+            });
+        }
+
+// logout function is defined in static/js/main.js and will be used here
+
+
+        const TAB_MAP = {
+            "new-apps": { panel: "tab-applicants", title: "New Applicants", banner: "applicants" },
+            "interviews": { panel: "tab-applicants", title: "Interviews", banner: "applicants" },
+            "requirements": { panel: "tab-applicants", title: "Requirements Review", banner: "applicants" },
+            "contact": { panel: "tab-applicants", title: "Contact", banner: "applicants" },
+            "hiring": { panel: "tab-applicants", title: "Hiring", banner: "applicants" },
+            "positions": { panel: "tab-positions", title: "Positions", banner: "positions" },
+            "contracts": { panel: "tab-contracts", title: "Contracts", banner: "contracts" },
+            "employees": { panel: "tab-employees", title: "Employees", banner: "employees" },
+            "lifecycle": { panel: "tab-lifecycle", title: "Employee Lifecycle", banner: "lifecycle" },
+            "attendance": { panel: "tab-attendance", title: "Attendance", banner: "attendance" },
+            "payroll": { panel: "tab-payroll", title: "Payroll", banner: "payroll" },
+            "schedule": { panel: "tab-schedule", title: "Schedule", banner: "schedule" },
+            "leave": { panel: "tab-leave", title: "Leave Management", banner: "leave" },
+            "reports": { panel: "tab-reports", title: "Reports", banner: "reports" },
+            "archive": { panel: "tab-archive", title: "Archive", banner: "archive" }
+        };
+
+        const RENDERERS = {
+            "tab-applicants": renderApplicants,
+            "tab-positions": renderPositions,
+            "tab-employees": renderEmployees,
+            "tab-attendance": renderAttendance,
+            "tab-payroll": renderPayroll,
+            "tab-schedule": renderSchedule,
+            "tab-leave": renderLeave,
+            "tab-contracts": renderContracts,
+            "tab-lifecycle": renderLifecycle,
+            "tab-reports": renderReports,
+            "tab-archive": renderArchive
+        };
+
+        function switchTab(tabKey) {
+            const info = TAB_MAP[tabKey];
+            if (!info) return;
+
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            document.getElementById(info.panel).classList.add("active");
+
+            document.getElementById("page-title").textContent = info.title;
+            document.getElementById("page-breadcrumb").textContent = `Brew & Barkada HR Workspace / ${info.title}`;
+            if (document.getElementById("section-view-title") && info.panel === "tab-applicants") {
+                document.getElementById("section-view-title").textContent = info.title;
+            }
+
+            updateBanner(info.banner);
+
+            const renderFn = RENDERERS[info.panel];
+            if (renderFn) renderFn();
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Set current date pill
+            const dateEl = document.getElementById("current-date-pill");
+            if (dateEl) {
+                dateEl.textContent = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+            }
+
+            renderApplicants();
+            renderPositions();
+            renderEmployees();
+            renderAttendance();
+            renderPayroll();
+            renderSchedule();
+            renderLeave();
+            renderContracts();
+            renderLifecycle();
+            renderReports();
+            renderArchive();
+            updateBanner("applicants");
+
+            const searchIds = ["hr-search", "position-search", "employee-search", "archive-search"];
+            const searchHandlers = {
+                "hr-search": renderApplicants,
+                "position-search": renderPositions,
+                "employee-search": renderEmployees,
+                "archive-search": renderArchive
+            };
+            searchIds.forEach(id => {
+                const input = document.getElementById(id);
+                if (input) input.addEventListener("input", searchHandlers[id]);
+            });
+
+            // Regular nav items
+            document.querySelectorAll(".nav-item[data-tab]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+                    document.querySelectorAll(".sidebar-dropdown-subitem").forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    switchTab(btn.getAttribute("data-tab"));
+                });
+            });
+
+
+            const dropBtn = document.getElementById("applicant-dropdown-btn");
+            const subMenu = document.getElementById("applicant-sub-menu");
+            const caretIcon = dropBtn ? dropBtn.querySelector(".caret-icon") : null;
+            if (dropBtn && subMenu) {
+                dropBtn.addEventListener("click", () => {
+                    const isOpen = subMenu.style.display !== "none";
+                    subMenu.style.display = isOpen ? "none" : "flex";
+                    if (caretIcon) caretIcon.style.transform = isOpen ? "rotate(0deg)" : "rotate(180deg)";
+                });
+            }
+
+
+            document.querySelectorAll(".sidebar-dropdown-subitem").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+                    document.querySelectorAll(".sidebar-dropdown-subitem").forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    switchTab(btn.getAttribute("data-tab"));
+                });
+                // Add workflow nav support
+                const workflowNav = document.querySelector(".nav-item[data-tab='workflow']");
+                if (workflowNav) {
+                    workflowNav.addEventListener("click", () => {
+                        document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+                        document.querySelectorAll(".sidebar-dropdown-subitem").forEach(b => b.classList.remove("active"));
+                        workflowNav.classList.add("active");
+                        switchTab("workflow");
+                    });
+                }
+            });
+        });
+    </script>
+    <script src="static/js/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmed — Cafe no Basko</title>
+  <meta name="description" content="Your Cafe no Basko order is confirmed. Show this ticket at the counter.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+  <!-- JsBarcode for scannable barcode -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <style>
+    /* ── Receipt Ticket Layout ── */
+    .ticket-wrap {
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    /* ── Success Banner ── */
+    .order-success-banner {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .success-check {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4A6E55, #6DAA7E);
+      color: #fff;
+      font-size: 1.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(74, 110, 85, 0.3);
+    }
+
+    .order-success-banner h1 {
+      font-size: 1.5rem;
+      margin: 0 0 6px;
+      color: var(--text-primary);
+    }
+
+    .order-success-banner p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* ── Ticket Card ── */
+    .ticket-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    /* ── Ticket Header (queue number) ── */
+    .ticket-header {
+      background: var(--espresso);
+      color: #fff;
+      text-align: center;
+      padding: 24px 20px 20px;
+      position: relative;
+    }
+
+    body.dark-mode .ticket-header {
+      background: #1a1511;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ticket-store-name {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--khaki);
+      margin-bottom: 10px;
+    }
+
+    .queue-label {
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.55);
+      margin-bottom: 4px;
+    }
+
+    .queue-number {
+      font-family: 'Courier Prime', monospace;
+      font-size: 5rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #fff;
+      letter-spacing: 4px;
+    }
+
+    .queue-subtext {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.45);
+      margin-top: 8px;
+    }
+
+    /* ── Ticket Tear Line ── */
+    .tear-line {
+      display: flex;
+      align-items: center;
+      position: relative;
+      margin: 0;
+    }
+
+    .tear-line::before,
+    .tear-line::after {
+      content: '';
+      width: 20px;
+      height: 20px;
+      background: var(--bg-primary);
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin: 0 -10px;
+      z-index: 2;
+      border: 1px solid var(--line);
+    }
+
+    .tear-dashes {
+      flex: 1;
+      border-top: 2px dashed var(--line);
+      margin: 0 4px;
+    }
+
+    /* ── Barcode Section ── */
+    .barcode-section {
+      text-align: center;
+      padding: 20px 24px 16px;
+      background: var(--bg-card);
+    }
+
+    .barcode-section svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .barcode-hint {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    /* ── Ticket Body ── */
+    .ticket-body {
+      padding: 20px 24px;
+    }
+
+    .ticket-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .ticket-meta-label {
+      color: var(--text-muted);
+    }
+
+    .ticket-meta-value {
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    .ticket-divider {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 16px 0;
+    }
+
+    /* ── Order Items ── */
+    .ticket-items {
+      margin-bottom: 4px;
+    }
+
+    .ticket-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.875rem;
+    }
+
+    .ticket-item:last-child {
+      border-bottom: none;
+    }
+
+    .ticket-item-name {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .ticket-item-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .ticket-item-price {
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      padding-left: 12px;
+    }
+
+    /* ── Totals ── */
+    .ticket-totals {
+      margin-top: 12px;
+    }
+
+    .ticket-total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .ticket-total-row.grand {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      border-top: 2px solid var(--line);
+      padding-top: 10px;
+      margin-top: 8px;
+    }
+
+    .ticket-total-row.discount {
+      color: #4A6E55;
+    }
+
+    /* ── CTA Buttons ── */
+    .ticket-actions {
+      padding: 0 24px 24px;
+      display: flex;
+      gap: 10px;
+      flex-direction: column;
+    }
+
+    /* ── Pickup Note ── */
+    .pickup-callout {
+      background: linear-gradient(135deg, var(--khaki-soft), rgba(196, 164, 124, 0.1));
+      border: 1px solid var(--khaki);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 0 24px 16px;
+      text-align: center;
+    }
+
+    .pickup-callout-icon {
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+
+    .pickup-callout-text {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--khaki-deep);
+      line-height: 1.5;
+    }
+
+    @media print {
+
+      header,
+      footer,
+      .ticket-actions,
+      #header-placeholder,
+      #footer-placeholder {
+        display: none !important;
+      }
+
+      body {
+        background: #fff;
+      }
+
+      .ticket-card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+      }
+
+      .ticket-header {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+  <link rel="icon" href="static/images/logo.jpg">
+</head>
+
+<body>
+  <div id="header-placeholder"></div>
+
+  <main>
+    <section class="section" style="padding-top: 32px; padding-bottom: 48px;">
+      <div class="wrap">
+        <div class="ticket-wrap">
+          <!-- Success Banner -->
+          <div class="order-success-banner">
+            <div class="success-check">✓</div>
+            <h1>Order Placed!</h1>
+            <p>Your order is in the queue. Show the ticket below at the counter.</p>
+          </div>
+
+          <!-- Ticket Card -->
+          <div class="ticket-card" id="receipt-card-container">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Action Buttons (outside card for cleaner print) -->
+          <div style="display:flex; gap:10px; margin-top:20px;">
+            <a href="#" onclick="window.print(); return false;" class="btn btn-line btn-block"
+              style="text-align:center; line-height:2.2;">🖨️ Print Ticket</a>
+            <a href="menu.html" class="btn btn-line btn-block" style="text-align:center; line-height:2.2;">Back to
+              Menu</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="static/js/main.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const orderId = params.get("order_id");
+
+      if (!orderId) {
+        window.flashMessage("We couldn't find that order.", "error");
+        window.location.href = "index.html";
+        return;
+      }
+
+      const order = window.getOrderById(orderId);
+      if (!order) {
+        window.flashMessage("We couldn't find that order.", "error");
+        window.location.href = "index.html";
+        return;
+      }
+
+      const container = document.getElementById("receipt-card-container");
+      const firstName = order.customer_name.split(" ")[0];
+
+      // ── Queue Number: last 3 alphanumeric chars of order_id, shown as number ──
+      const rawId = order.order_id.replace(/[^A-Z0-9]/gi, "");
+      // Convert to a 3-digit display number deterministically
+      let queueNum = 0;
+      for (let i = 0; i < rawId.length; i++) {
+        queueNum += rawId.charCodeAt(i);
+      }
+      queueNum = (queueNum % 900) + 100; // Always 100-999
+      const queueDisplay = String(queueNum).padStart(3, "0");
+
+      // ── Date/time ──
+      const placedAt = new Date(order.placed_at);
+      const dateStr = placedAt.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
+      const timeStr = placedAt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+
+      // ── Logistics ──
+      const isDelivery = order.delivery_option === "delivery";
+      const serviceLabel = isDelivery ? "🛵 Local Delivery" : "🚶 Store Pickup";
+      const serviceDetail = isDelivery
+        ? (order.delivery_address || "—")
+        : (order.pickup_time || "As soon as possible");
+
+      // ── Order items ──
+      const itemsHtml = order.line_items.map(line => {
+        const details = [line.size, line.sugar].filter(Boolean).join(" · ");
+        return `<div class="ticket-item">
+          <div>
+            <div class="ticket-item-name">${line.qty} × ${line.name}</div>
+            ${details ? `<div class="ticket-item-sub">${details}</div>` : ""}
+          </div>
+          <div class="ticket-item-price">&#8369;${line.line_total.toFixed(2)}</div>
+        </div>`;
+      }).join("");
+
+      // ── Totals ──
+      let totalsHtml = `<div class="ticket-total-row"><span>Subtotal</span><span>&#8369;${order.subtotal.toFixed(2)}</span></div>`;
+      if (order.coupon_discount > 0) {
+        totalsHtml += `<div class="ticket-total-row discount"><span>Coupon (${order.coupon_code})</span><span>-&#8369;${order.coupon_discount.toFixed(2)}</span></div>`;
+      }
+      if (order.delivery_fee > 0) {
+        totalsHtml += `<div class="ticket-total-row"><span>Delivery Fee</span><span>&#8369;${order.delivery_fee.toFixed(2)}</span></div>`;
+      }
+      totalsHtml += `<div class="ticket-total-row grand"><span>Total</span><span>&#8369;${order.total.toFixed(2)}</span></div>`;
+
+      // ── Pickup callout (only for store pickup) ──
+      const pickupCallout = !isDelivery ? `
+        <div class="pickup-callout">
+          <div class="pickup-callout-icon">☕</div>
+          <div class="pickup-callout-text">Show this ticket number to the counter staff to claim your order!</div>
+        </div>
+      ` : "";
+
+      container.innerHTML = `
+        <!-- Header: Queue Number -->
+        <div class="ticket-header">
+          <div class="ticket-store-name">Cafe no Basko</div>
+          <div class="queue-label">Queue Number</div>
+          <div class="queue-number">${queueDisplay}</div>
+          <div class="queue-subtext">Order #${order.order_id}</div>
+        </div>
+
+        <!-- Tear Line -->
+        <div class="tear-line">
+          <div class="tear-dashes"></div>
+        </div>
+
+        <!-- Barcode -->
+        <div class="barcode-section">
+          <svg id="order-barcode"></svg>
+          <div class="barcode-hint">Scan at counter for faster pickup</div>
+        </div>
+
+        <!-- Tear Line -->
+        <div class="tear-line">
+          <div class="tear-dashes"></div>
+        </div>
+
+        ${pickupCallout}
+
+        <!-- Ticket Body -->
+        <div class="ticket-body">
+          <div class="ticket-meta-row">
+            <span class="ticket-meta-label">Customer</span>
+            <span class="ticket-meta-value">${order.customer_name}</span>
+          </div>
+          <div class="ticket-meta-row">
+            <span class="ticket-meta-label">Date &amp; Time</span>
+            <span class="ticket-meta-value">${dateStr} · ${timeStr}</span>
+          </div>
+          <div class="ticket-meta-row">
+            <span class="ticket-meta-label">Service</span>
+            <span class="ticket-meta-value">${serviceLabel}</span>
+          </div>
+          <div class="ticket-meta-row">
+            <span class="ticket-meta-label">${isDelivery ? "Address" : "Pickup"}</span>
+            <span class="ticket-meta-value" style="max-width:200px;">${serviceDetail}</span>
+          </div>
+
+          <hr class="ticket-divider">
+
+          <div class="ticket-items">${itemsHtml}</div>
+          <div class="ticket-totals">${totalsHtml}</div>
+        </div>
+
+        <!-- CTA -->
+        <div class="ticket-actions">
+          <a href="track_order.html?order_id=${order.order_id}" class="btn btn-dark btn-block" style="text-align:center; line-height:2.2; border:none;">Track This Order</a>
+        </div>
+      `;
+
+      // ── Render barcode after DOM insertion ──
+      try {
+        JsBarcode("#order-barcode", order.order_id, {
+          format: "CODE128",
+          lineColor: getComputedStyle(document.body).getPropertyValue("--espresso").trim() || "#241D17",
+          width: 2,
+          height: 56,
+          displayValue: false,
+          margin: 0,
+          background: "transparent"
+        });
+      } catch (e) {
+        document.getElementById("order-barcode").style.display = "none";
+      }
+
+      // ── Dark mode: re-render barcode on toggle ──
+      const darkToggle = document.getElementById("dark-mode-toggle");
+      if (darkToggle) {
+        darkToggle.addEventListener("click", () => {
+          setTimeout(() => {
+            try {
+              const color = document.body.classList.contains("dark-mode") ? "#F5EDE0" : "#241D17";
+              JsBarcode("#order-barcode", order.order_id, {
+                format: "CODE128", lineColor: color, width: 2, height: 56, displayValue: false, margin: 0, background: "transparent"
+              });
+            } catch (e) { }
+          }, 50);
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>
